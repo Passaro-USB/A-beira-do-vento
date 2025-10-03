@@ -1,0 +1,48 @@
+CC = gcc
+ROOT = $(CURDIR)
+OUTDIR = $(ROOT)/build
+CFLAGS = -MMD -g -I$(ROOT)/dependencies/glew-install/include \
+	 -I$(ROOT)/dependencies/glfw-install/include \
+	 -I$(ROOT)/render -I$(ROOT)/error/ -I$(ROOT)/dependencies/ 
+LDFLAGS = -g -L$(ROOT)/dependencies/glew-install/lib -L$(ROOT)/dependencies/glfw-install/lib \
+	  -lglew32  -lglfw3 -lopengl32 -lwinmm -lgdi32 -luser32 -lshell32
+EXE = abdv
+
+SRC = $(wildcard $(ROOT)/src/*.c) 
+RENDER = $(wildcard $(ROOT)/render/*.c)
+OUT =  $(SRC:$(ROOT)/src/%.c=$(OUTDIR)/%.o) $(RENDER:$(ROOT)/render/%.c=$(OUTDIR)/%.o)
+DEP = $(SRC:$(ROOT)/%.c=$(OUTDIR)/%.d)
+
+.PHONY: run
+run: $(OUTDIR) assets $(OUTDIR)/glew32.dll $(OUTDIR)/$(EXE).exe
+	cd $(OUTDIR); $(EXE).exe
+
+.PHONY: debug
+debug: $(OUTDIR) assets $(OUTDIR)/glew32.dll $(OUTDIR)/$(EXE).exe
+	cd $(OUTDIR); gdb $(EXE).exe
+
+.PHONY: clean
+clean:
+	rm -rf $(OUTDIR)
+
+$(OUTDIR)/$(EXE).exe: assets $(OUTDIR)/glew32.dll $(OUT) $(OUTDIR)
+	echo $(OUT)
+	$(CC) $(OUT) $(LDFLAGS) -o $@
+
+$(OUTDIR)/%.o: $(ROOT)/src/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+-include $(DEP)
+
+$(OUTDIR)/%.o: $(ROOT)/render/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+-include $(DEP)
+
+$(OUTDIR)/glew32.dll: $(OUTDIR)
+	cp $(ROOT)/dependencies/glew-install/bin/glew32.dll $(OUTDIR)
+
+.PHONY: assets
+assets: $(OUTDIR)
+	cp -f $(ROOT)/assets/* $(OUTDIR)
+
+$(OUTDIR):
+	mkdir $@

@@ -1,0 +1,5 @@
+build/
+dependencies/glew-build
+dependencies/glew-install
+dependencies/glfw-build
+dependencies/glfw-install
