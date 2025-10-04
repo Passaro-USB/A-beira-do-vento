@@ -8,6 +8,8 @@
 #include "asset_loader.h"
 #include "texture_builder.h"
 #include "shape.h"
+#include "time.h"
+#include "input.h"
 
 int main(void) {
 	Window window = {};
@@ -34,6 +36,11 @@ int main(void) {
 	make_square_shape_array(&atlas.index_count,
 			&atlas.vao, &atlas.vbo, &atlas.ebo);
 
+	Time time = {0};
+	PlayerInput input = {};
+	PlayerInputTimers input_timers = create_input_timers(&time);
+
+	time.global_timer = glfwGetTime();
 	glViewport(0, 0, 800, 600);
 	glClearColor(0.0, 0.2, 0.4, 1.0);
 	while (!glfwWindowShouldClose(window.window)) {
@@ -41,6 +48,9 @@ int main(void) {
 		render_update_texture_instances(&window.render,
 				atlas, uniforms,
 				ids, transforms, 1);
+		update_input(window.window, &input);
+		update_input_timers(window.window, input, &time, &input_timers);
+		update_timers(&time);
 		render_update(window.render);
 		glfwSwapBuffers(window.window);
 		glfwPollEvents();
