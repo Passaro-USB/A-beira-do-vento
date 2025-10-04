@@ -19,7 +19,6 @@ PlayerInputTimers create_input_timers(Time* time) {
 }
 
 void update_input_timers(GLFWwindow* window, PlayerInput input, Time* time, PlayerInputTimers* timers) {
-	printf("%f\n", glfwGetTime());
 	if (input.key_a == GLFW_PRESS) {
 		reset_timer(time, timers->key_a_last_pressed);
 	} else if (input.key_d == GLFW_PRESS) {
