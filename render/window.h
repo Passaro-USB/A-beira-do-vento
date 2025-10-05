@@ -11,5 +11,6 @@ typedef struct Window {
 } Window;
 
 void window_init(Window* window);
+void window_close(Window* window);
 
 #endif 

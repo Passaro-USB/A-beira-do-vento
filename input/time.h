@@ -23,6 +23,7 @@ struct Timer {
 
 typedef struct Time {
 	double global_timer;
+	double delta;
 	uint32_t timer_count;
 	struct Timer timers[MAX_TIMERS];
 } Time;

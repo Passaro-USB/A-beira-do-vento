@@ -23,21 +23,21 @@ void reset_timer(Time* time, uint32_t id) {
 
 void update_timers(Time* time) {
 	double now = glfwGetTime();
-	double delta = now - time->global_timer;
+	time->delta = now - time->global_timer;
 	for (int i = 0; i < MAX_TIMERS; i++) {
 		switch (time->timers[i].type)  {
 			case COUNT_UP:
-				time->timers[i].value = fmin(time->timers[i].value + delta, time->timers[i].max);
+				time->timers[i].value = fmin(time->timers[i].value + time->delta, time->timers[i].max);
 				break;
 			case COUNT_DOWN:
-				time->timers[i].value = fmax(time->timers[i].value - delta, 0.0);
+				time->timers[i].value = fmax(time->timers[i].value - time->delta, 0.0);
 				break;
 			case CYCLING_UP:
-				time->timers[i].value += delta;
+				time->timers[i].value += time->delta;
 				time->timers[i].value *= time->timers[i].value >= time->timers[i].max;
 				break;
 			case CYCLING_DOWN:
-				time->timers[i].value -= delta;
+				time->timers[i].value -= time->delta;
 				time->timers[i].value *= time->timers[i].value > 0.0? 
 						time->timers[i].value : time->timers[i].max;
 				break;
