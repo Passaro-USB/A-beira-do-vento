@@ -1,17 +1,13 @@
 #include "screen_loader.h"
 
-void load_objects(GameObjects* objects, uint32_t offset, char* path) {
-	FILE* file = fopen(path, "r");
-	if (file == NULL) {
-		printf("Could not find %s\n", path);
-	}
+void load_objects(FILE* file, GameObjects* objects, uint32_t offset) {
 	char c;
 	int32_t data[6] = {0};
 	uint32_t index = 0;
 	uint32_t id = offset;
 	bool in_comment = false;
 	bool negative = false;
-	while (c != EOF && c != '.') {
+	do {
 		fread(&c, sizeof(char), 1, file);
 
 		if (c == '#') {
@@ -57,8 +53,6 @@ void load_objects(GameObjects* objects, uint32_t offset, char* path) {
 					break;
 			}
 		}
-	}
-	//objects->count ++;
-	fclose(file);
+	} while (c != EOF && c != '.');
 }
 

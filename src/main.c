@@ -19,6 +19,11 @@ int main(void) {
 	window.render.shader_program = create_std_program(
 			"vertex.glsl", "frag.glsl");
 
+	FILE* objects_file = fopen("objects", "r");
+	if (objects_file == NULL) {
+		printf("Could not find objects file\n");
+	}
+
 	RenderableTexture atlas = {};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
@@ -36,20 +41,12 @@ int main(void) {
 	GameObjects objects = {0};
 	Collision col;
 	
+	load_objects(objects_file, &objects, 0);
+
 	objects.physic_objects[0].bounce = 1.0;
 	objects.physic_objects[0].yvel = -10.0;
-	objects.object_colliders[0].xsize = 0.3;
-	objects.object_colliders[0].ysize = 0.3;
-	objects.transforms[0].xscale = 0.3;
-	objects.transforms[0].yscale = 0.3;
-	objects.object_colliders[1].xsize = 1.0;
-	objects.object_colliders[1].ysize = 0.1;
-	objects.transforms[1].xscale = 1.0;
-	objects.transforms[1].yscale = 0.1;
-	objects.physic_objects[1].ypos = 0.9;
-	objects.count = 2;
 
-	load_objects(&objects, 2, "objects");
+	load_objects(objects_file, &objects, 2);
 
 	time.global_timer = glfwGetTime();
 	glViewport(0, 0, 800, 600);
@@ -88,5 +85,6 @@ int main(void) {
 	}
 	delete_texture(&atlas);
 	window_close(&window);
+	fclose(objects_file);
 	return 0;
 }
