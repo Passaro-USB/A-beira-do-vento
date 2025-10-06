@@ -23,6 +23,6 @@ typedef struct PlayerInputTimers {
 
 void update_input(GLFWwindow* window, PlayerInput* input);
 PlayerInputTimers create_input_timers();
-void update_input_timers(GLFWwindow* window, PlayerInput input, Time* time, PlayerInputTimers* timers);
+void update_input_timers(GLFWwindow* window, PlayerInput* input, Time* time, PlayerInputTimers* timers);
 
 #endif

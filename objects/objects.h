@@ -1,5 +1,5 @@
-#ifndef SCREEN_LOADER_H
-#define SCREEN_LOADER_H
+#ifndef OBJECTS_H
+#define OBJECTS_H
 
 #include "render.h"
 #include "physics.h"

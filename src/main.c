@@ -5,9 +5,9 @@
 #include <stdio.h>
 #include "window.h"
 #include "render.h"
-#include "asset_loader.h"
-#include "texture_builder.h"
 #include "shape.h"
+#include "texture_builder.h"
+#include "screen_loader.h"
 #include "time.h"
 #include "input.h"
 #include "physics.h"
@@ -41,12 +41,14 @@ int main(void) {
 	objects.object_colliders[0].ysize = 0.3;
 	objects.transforms[0].xscale = 0.3;
 	objects.transforms[0].yscale = 0.3;
-	objects.physic_objects[1].ypos = -0.9;
 	objects.object_colliders[1].xsize = 1.0;
 	objects.object_colliders[1].ysize = 0.1;
 	objects.transforms[1].xscale = 1.0;
 	objects.transforms[1].yscale = 0.1;
-	objects.transforms[1].ypos = -0.9;
+	objects.physic_objects[1].ypos = 0.9;
+	objects.count = 2;
+
+	load_objects(&objects, 2, "objects");
 
 	time.global_timer = glfwGetTime();
 	glViewport(0, 0, 800, 600);
@@ -55,19 +57,26 @@ int main(void) {
 		glClear(GL_COLOR_BUFFER_BIT);
 		render_update_texture_instances(&window.render,
 				atlas, uniforms,
-				objects.sprite_ids, objects.transforms, 2);
+				objects.sprite_ids, objects.transforms, objects.count);
 		update_input(window.window, &input);
-		update_input_timers(window.window, input, &time, &input_timers);
+		update_input_timers(window.window, &input, &time, &input_timers);
+		for (size_t i = 0; i < objects.count; i ++) {
+			objects.transforms[i].xpos = objects.physic_objects[i].xpos;
+			objects.transforms[i].ypos = objects.physic_objects[i].ypos;
+			for (size_t j = 0; j < objects.count; j ++) {
+				if (i == j) {continue;}
+				col = check_object_collision(time, &objects.physic_objects[i], objects.object_colliders[i],
+						&objects.physic_objects[j], objects.object_colliders[j]);
+				if (col.colliding) {
+					fix_object_collision(time, &objects.physic_objects[0], objects.object_colliders[0], col);
+				}
+			}
+		}
+		if (read_timer(&time, input_timers.key_space_last_pressed) == 0.0) {
+			objects.physic_objects[0].yvel *= -1;
+		}
 		update_timers(&time);
 		update_object_physics(&objects.physic_objects[0], time);
-		objects.transforms[0].xpos = objects.physic_objects[0].xpos;
-		objects.transforms[0].ypos = objects.physic_objects[0].ypos;
-		col = check_object_collision(time, &objects.physic_objects[0], objects.object_colliders[0],
-				&objects.physic_objects[1], objects.object_colliders[1]);
-		if (col.colliding) {
-			fix_object_collision(time, &objects.physic_objects[0], objects.object_colliders[0], col);
-
-		}
 		render_update(window.render);
 		glfwSwapBuffers(window.window);
 		glfwPollEvents();

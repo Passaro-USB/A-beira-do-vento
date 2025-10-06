@@ -1,6 +1,8 @@
 #ifndef TEXTURE_BUILDER
 #define TEXTURE_BUILDER
 
+#include "asset_loader.h"
+
 void build_texture_from_file(Window* window, RenderableTexture* texture,
 		TextureRenderUniforms* uniforms, char* path) {
 	texture->tiles_per_row = 1;

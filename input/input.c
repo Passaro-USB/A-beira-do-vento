@@ -18,16 +18,16 @@ PlayerInputTimers create_input_timers(Time* time) {
 	};
 }
 
-void update_input_timers(GLFWwindow* window, PlayerInput input, Time* time, PlayerInputTimers* timers) {
-	if (input.key_a == GLFW_PRESS) {
+void update_input_timers(GLFWwindow* window, PlayerInput* input, Time* time, PlayerInputTimers* timers) {
+	if (input->key_a == GLFW_PRESS) {
 		reset_timer(time, timers->key_a_last_pressed);
-	} else if (input.key_d == GLFW_PRESS) {
+	} else if (input->key_d == GLFW_PRESS) {
 		reset_timer(time, timers->key_d_last_pressed);
-	} else if (input.key_w == GLFW_PRESS) {
+	} else if (input->key_w == GLFW_PRESS) {
 		reset_timer(time, timers->key_w_last_pressed);
-	} else if (input.key_s == GLFW_PRESS) {
+	} else if (input->key_s == GLFW_PRESS) {
 		reset_timer(time, timers->key_s_last_pressed);
-	} else if (input.key_space == GLFW_PRESS) {
+	} else if (input->key_space == GLFW_PRESS) {
 		reset_timer(time, timers->key_space_last_pressed);
 	}
 }
