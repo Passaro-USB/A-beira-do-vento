@@ -16,8 +16,6 @@ typedef struct Collision {
 	float ytime;
 	float xoverlap;
 	float yoverlap;
-	float xcollision;
-	float ycollision;
 } Collision;
 
 typedef struct PhysicsObject {
@@ -27,6 +25,7 @@ typedef struct PhysicsObject {
 	float yvel;
 	float xacc;
 	float yacc;
+	float bounce;
 } PhysicsObject;
 
 void update_object_physics(PhysicsObject* object, Time time);

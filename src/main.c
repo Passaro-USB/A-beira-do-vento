@@ -36,7 +36,8 @@ int main(void) {
 	GameObjects objects = {0};
 	Collision col;
 	
-	objects.physic_objects[0].yvel = -0.9;
+	objects.physic_objects[0].bounce = 1.0;
+	objects.physic_objects[0].yvel = -10.0;
 	objects.object_colliders[0].xsize = 0.3;
 	objects.object_colliders[0].ysize = 0.3;
 	objects.transforms[0].xscale = 0.3;
@@ -61,23 +62,26 @@ int main(void) {
 				objects.sprite_ids, objects.transforms, objects.count);
 		update_input(window.window, &input);
 		update_input_timers(window.window, &input, &time, &input_timers);
-		for (size_t i = 0; i < objects.count; i ++) {
-			objects.transforms[i].xpos = objects.physic_objects[i].xpos;
-			objects.transforms[i].ypos = objects.physic_objects[i].ypos;
-			for (size_t j = 0; j < objects.count; j ++) {
-				if (i == j) {continue;}
-				col = check_object_collision(time, &objects.physic_objects[i], objects.object_colliders[i],
-						&objects.physic_objects[j], objects.object_colliders[j]);
-				if (col.colliding) {
-					fix_object_collision(time, &objects.physic_objects[0], objects.object_colliders[0], col);
+		if (time.delta < 1.0 / 30.0) {
+			for (size_t i = 0; i < objects.count; i ++) {
+				for (size_t j = 0; j < objects.count; j ++) {
+					if (i == j) {continue;}
+					col = check_object_collision(time, &objects.physic_objects[i], objects.object_colliders[i],
+							&objects.physic_objects[j], objects.object_colliders[j]);
+					if (col.colliding) {
+						fix_object_collision(time, &objects.physic_objects[0], objects.object_colliders[0], col);
+					}
 				}
+				update_object_physics(&objects.physic_objects[i], time);
+				objects.transforms[i].xpos = objects.physic_objects[i].xpos;
+				objects.transforms[i].ypos = objects.physic_objects[i].ypos;
 			}
 		}
 		if (read_timer(&time, input_timers.key_space_last_pressed) == 0.0) {
 			objects.physic_objects[0].yvel *= -1;
+			objects.physic_objects[0].yacc *= -1;
 		}
 		update_timers(&time);
-		update_object_physics(&objects.physic_objects[0], time);
 		render_update(window.render);
 		glfwSwapBuffers(window.window);
 		glfwPollEvents();

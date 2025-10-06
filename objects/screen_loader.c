@@ -6,7 +6,7 @@ void load_objects(GameObjects* objects, uint32_t offset, char* path) {
 		printf("Could not find %s\n", path);
 	}
 	char c;
-	int32_t data[5] = {0};
+	int32_t data[6] = {0};
 	uint32_t index = 0;
 	uint32_t id = offset;
 	bool in_comment = false;
@@ -47,6 +47,7 @@ void load_objects(GameObjects* objects, uint32_t offset, char* path) {
 					objects->object_colliders[id].xsize = data[2] * GRID_SIZE;
 					objects->object_colliders[id].ysize = data[3] * GRID_SIZE;
 					objects->sprite_ids[id] = data[4];
+					objects->physic_objects[id].bounce = data[5];
 					id ++;
 					objects->count ++;
 					memset(data, 0, 5 * sizeof(uint32_t));
