@@ -1,6 +1,7 @@
 #ifndef WINDOW_ROUTINES
 #define WINDOW_ROUTINES
 
+#include <stdbool.h>
 #include "render.h"
 
 typedef struct Window {
@@ -11,6 +12,7 @@ typedef struct Window {
 } Window;
 
 void window_init(Window* window);
+void window_update_viewport_size(Window* window, TextureRenderUniforms uniforms);
 void window_close(Window* window);
 
 #endif 

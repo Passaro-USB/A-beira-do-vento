@@ -55,6 +55,7 @@ int main(void) {
 	glClearColor(0.0, 0.2, 0.4, 1.0);
 	while (!glfwWindowShouldClose(window.window)) {
 		glClear(GL_COLOR_BUFFER_BIT);
+		window_update_viewport_size(&window, uniforms);
 		render_update_texture_instances(&window.render,
 				atlas, uniforms,
 				objects.sprite_ids, objects.transforms, objects.count);
