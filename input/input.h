@@ -19,6 +19,11 @@ typedef struct PlayerInputTimers {
 	uint32_t key_w_last_pressed;
 	uint32_t key_s_last_pressed;
 	uint32_t key_space_last_pressed;
+	uint32_t key_a_last_released;
+	uint32_t key_d_last_released;
+	uint32_t key_w_last_released;
+	uint32_t key_s_last_released;
+	uint32_t key_space_last_released;
 } PlayerInputTimers;
 
 void update_input(GLFWwindow* window, PlayerInput* input);

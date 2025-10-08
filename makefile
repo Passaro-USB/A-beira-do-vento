@@ -4,7 +4,7 @@ OUTDIR = $(ROOT)/build
 CFLAGS = -MMD -Wall -Wextra -g -I$(ROOT)/dependencies/glew-install/include \
 	 -I$(ROOT)/dependencies/glfw-install/include \
 	 -I$(ROOT)/render -I$(ROOT)/input/ -I$(ROOT)/physics/ -I$(ROOT)/objects/ \
-	 -I$(ROOT)/dependencies/ 
+	 -I$(ROOT)/game_logic/ -I$(ROOT)/dependencies/ 
 LDFLAGS = -g -L$(ROOT)/dependencies/glew-install/lib -L$(ROOT)/dependencies/glfw-install/lib \
 	  -lglew32  -lglfw3 -lopengl32 -lwinmm -lgdi32 -luser32 -lshell32
 EXE = abdv
@@ -14,12 +14,13 @@ RENDER = $(wildcard $(ROOT)/render/*.c)
 INPUT = $(wildcard $(ROOT)/input/*.c)
 PHYSICS = $(wildcard $(ROOT)/physics/*.c)
 OBJECTS = $(wildcard $(ROOT)/objects/*.c)
+GAMELOGIC = $(wildcard $(ROOT)/game_logic/*.c)
 OUT =  $(SRC:$(ROOT)/src/%.c=$(OUTDIR)/%.o) $(RENDER:$(ROOT)/render/%.c=$(OUTDIR)/%.o) \
 	$(INPUT:$(ROOT)/input/%.c=$(OUTDIR)/%.o) $(PHYSICS:$(ROOT)/physics/%.c=$(OUTDIR)/%.o) \
-	$(OBJECTS:$(ROOT)/objects/%.c=$(OUTDIR)/%.o)
+	$(OBJECTS:$(ROOT)/objects/%.c=$(OUTDIR)/%.o) $(GAMELOGIC:$(ROOT)/game_logic/%.c=$(OUTDIR)/%.o)
 DEP = $(SRC:$(ROOT)/%.c=$(OUTDIR)/%.d) $(RENDER:$(ROOT)/%.c=$(OUTDIR)/%.d) \
 	$(INPUT:$(ROOT)/%.c=$(OUTDIR)/%.d) $(PHYSICS:$(ROOT)/physics/%.c=$(OUTDIR)/%.d) \
-	$(OBJECTS:$(ROOT)/objects/%.c=$(OUTDIR)/%.d)
+	$(OBJECTS:$(ROOT)/objects/%.c=$(OUTDIR)/%.d) $(GAMELOGIC:$(ROOT)/game_logic/%.c=$(OUTDIR)/%.d)
 
 .PHONY: run
 run: $(OUTDIR) assets $(OUTDIR)/glew32.dll $(OUTDIR)/$(EXE).exe
@@ -54,6 +55,10 @@ $(OUTDIR)/%.o: $(ROOT)/physics/%.c
 -include $(DEP)
 
 $(OUTDIR)/%.o: $(ROOT)/objects/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+-include $(DEP)
+
+$(OUTDIR)/%.o: $(ROOT)/game_logic/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 -include $(DEP)
 

@@ -12,13 +12,14 @@ typedef struct Collider {
 
 typedef struct Collision {
 	bool colliding;
-	float xtime;
-	float ytime;
-	float xoverlap;
-	float yoverlap;
+	float x_distance;
+	float y_distance;
+	float comparison_point_x;
+	float comparison_point_y;
 } Collision;
 
 typedef struct PhysicsObject {
+	bool fixed;
 	float xpos;
 	float ypos;
 	float xvel;
@@ -26,6 +27,10 @@ typedef struct PhysicsObject {
 	float xacc;
 	float yacc;
 	float bounce;
+	bool upward_collision;
+	bool downward_collision;
+	bool left_collision;
+	bool right_collision;
 } PhysicsObject;
 
 void update_object_physics(PhysicsObject* object, Time time);

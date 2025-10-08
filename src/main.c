@@ -12,6 +12,7 @@
 #include "input.h"
 #include "physics.h"
 #include "objects.h"
+#include "player_movement.h"
 
 int main(void) {
 	Window window = {};
@@ -43,8 +44,8 @@ int main(void) {
 	
 	load_objects(objects_file, &objects, 0);
 
-	objects.physic_objects[0].bounce = 1.0;
-	objects.physic_objects[0].yvel = -10.0;
+	//objects.physic_objects[0].bounce = 1.0;
+	//objects.physic_objects[0].yvel = -0.5;
 
 	load_objects(objects_file, &objects, 2);
 
@@ -61,23 +62,33 @@ int main(void) {
 		update_input_timers(window.window, &input, &time, &input_timers);
 		if (time.delta < 1.0 / 30.0) {
 			for (size_t i = 0; i < objects.count; i ++) {
+				objects.physic_objects[i].upward_collision = false;
+				objects.physic_objects[i].downward_collision = false;
+				objects.physic_objects[i].left_collision = false;
+				objects.physic_objects[i].right_collision = false;
+				update_object_physics(&objects.physic_objects[i], time);
 				for (size_t j = 0; j < objects.count; j ++) {
 					if (i == j) {continue;}
 					col = check_object_collision(time, &objects.physic_objects[i], objects.object_colliders[i],
 							&objects.physic_objects[j], objects.object_colliders[j]);
 					if (col.colliding) {
-						fix_object_collision(time, &objects.physic_objects[0], objects.object_colliders[0], col);
+						fix_object_collision(time, &objects.physic_objects[i], objects.object_colliders[i], col);
 					}
 				}
-				update_object_physics(&objects.physic_objects[i], time);
 				objects.transforms[i].xpos = objects.physic_objects[i].xpos;
 				objects.transforms[i].ypos = objects.physic_objects[i].ypos;
 			}
 		}
-		if (read_timer(&time, input_timers.key_space_last_pressed) == 0.0) {
-			objects.physic_objects[0].yvel *= -1;
-			objects.physic_objects[0].yacc *= -1;
-		}
+		Movement player_movement = read_current_movement(time, objects.physic_objects[0], input, input_timers);
+		//printf("horizontal: %i\n", player_movement.horizontal);
+		//printf("vertical: %i\n", player_movement.vertical);
+		//printf("upward: %i\n", objects.physic_objects[0].upward_collision);
+		//printf("downward: %i\n", objects.physic_objects[0].downward_collision);
+		//printf("left: %i\n", objects.physic_objects[0].left_collision);
+		//printf("right: %i\n", objects.physic_objects[0].right_collision);
+		//printf("horizontal: %i\n", player_movement.horizontal);
+		printf("vertical: %f\n", objects.physic_objects[0].yacc);
+		apply_movement(time, &objects.physic_objects[0], player_movement);
 		update_timers(&time);
 		render_update(window.render);
 		glfwSwapBuffers(window.window);

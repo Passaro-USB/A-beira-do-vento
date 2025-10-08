@@ -12,37 +12,47 @@ Collision check_object_collision(Time time, PhysicsObject* a, Collider a_col,
 	Collision collision = {0};
 	float raw_x_distance = b->xpos - a->xpos;
 	float raw_y_distance = b->ypos - a->ypos;
-	float x_distance = fabs(raw_x_distance) - (a_col.xsize + b_col.xsize);
-	float y_distance = fabs(raw_y_distance) - (a_col.ysize + b_col.ysize);
-	collision.xoverlap = -x_distance;
-	collision.yoverlap = -y_distance;
-	float x_approach = (a->xvel - b->xvel) * (a->xpos <= b->xpos? 1:-1);
-	float y_approach = (a->yvel - b->yvel) * (a->ypos <= b->ypos? 1:-1);
-	float x_time = x_approach != 0.0? x_distance / x_approach : 10000000;
-	float y_time = y_approach != 0.0? y_distance / y_approach : 10000000;
-	collision.xtime = x_time;
-	collision.ytime = y_time;
-	collision.colliding = (x_time <= time.delta * 10 && x_approach >= 0.0 && y_distance <= 0.0) ||
-		(y_time <= time.delta * 10 && y_approach >= 0.0 && y_distance <= 0.0);
+	float x_distance = fabsf(raw_x_distance) - (a_col.xsize + b_col.xsize);
+	float y_distance = fabsf(raw_y_distance) - (a_col.ysize + b_col.ysize);
+	bool x_collision = x_distance < 0.0;
+	bool y_collision = y_distance < 0.0;
+	collision.comparison_point_x = (b->xpos + a->xpos) / 2.0;
+	collision.comparison_point_y = (b->ypos + a->ypos) / 2.0;
+	collision.x_distance = x_distance;
+	collision.y_distance = y_distance;
+	collision.colliding = x_collision && y_collision;
 	return collision;
 }
 
 void fix_object_collision(Time time, PhysicsObject* o, Collider col, Collision collision) {
-
-	// All these 0.1 constants are guesses, they are just a margin to
-	// ensure the new position is out of the object
-	if (collision.xtime < collision.ytime) {
-		if (o->xvel <= 0.0) {
-			o->xpos += fmaxf(collision.xoverlap, 0.0) / 2.0 + 0.1 * time.delta;
+	if (o->fixed) {return;}
+	if (collision.x_distance > collision.y_distance) {
+		if (o->xpos < collision.comparison_point_x) {
+			o->xpos += collision.x_distance;
+			o->left_collision = true;
+			if (o->xvel < 0.0) {
+				o->xvel *= -o->bounce;
+			}
 		} else {
-			o->xpos -= fmaxf(collision.xoverlap, 0.0) / 2.0 + 0.1 * time.delta;
+			o->xpos -= collision.x_distance;
+			o->right_collision = true;
+			if (o->xvel > 0.0) {
+				o->xvel *= -o->bounce;
+			}
 		}
-		o->xvel *= -o->bounce;
 	} else {
-		if (o->yvel <= 0.0) {
-			o->ypos += collision.yoverlap / 2.0 + 0.1 * time.delta;
+		if (o->ypos < collision.comparison_point_y) {
+			o->ypos += collision.y_distance;
+			o->upward_collision = true;
+			if (o->yvel > 0.0) {
+				o->yvel *= -o->bounce;
+			}
 		} else {
-			o->ypos -= collision.yoverlap / 2.0 + 0.1 * time.delta;
+			o->ypos -= collision.y_distance;
+			o->downward_collision = true;
+			if (o->yvel < 0.0) {
+				o->yvel *= -o->bounce;
+			}
 		}
 		o->yvel *= -o->bounce;
 	}

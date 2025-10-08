@@ -9,7 +9,7 @@
 #include "physics.h"
 #include "objects.h"
 
-#define GRID_SIZE 0.1
+#define GRID_SIZE 0.025
 
 void load_objects(FILE* file, GameObjects* objects, uint32_t offset);
 

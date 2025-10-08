@@ -27,7 +27,8 @@ void update_timers(Time* time) {
 	for (int i = 0; i < MAX_TIMERS; i++) {
 		switch (time->timers[i].type)  {
 			case COUNT_UP:
-				time->timers[i].value = fmin(time->timers[i].value + time->delta, time->timers[i].max);
+				time->timers[i].value = fmin(time->timers[i].value + time->delta,
+						time->timers[i].max);
 				break;
 			case COUNT_DOWN:
 				time->timers[i].value = fmax(time->timers[i].value - time->delta, 0.0);
