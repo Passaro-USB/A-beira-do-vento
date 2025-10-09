@@ -31,6 +31,7 @@ typedef struct Time {
 uint32_t create_timer(Time* time, enum TimerType type, double max);
 double read_timer(Time* time, uint32_t id);
 void reset_timer(Time* time, uint32_t id);
+void set_timer_max(Time* time, uint32_t id);
 void update_timers(Time* time);
 
 #endif

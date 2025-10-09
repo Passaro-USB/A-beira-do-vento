@@ -39,6 +39,8 @@ int main(void) {
 	Time time = {0};
 	PlayerInput input = {};
 	PlayerInputTimers input_timers = create_input_timers(&time);
+	Movement player_movement = {0};
+	init_movement_timers(&time, &player_movement);
 	GameObjects objects = {0};
 	Collision col;
 	
@@ -79,15 +81,17 @@ int main(void) {
 				objects.transforms[i].ypos = objects.physic_objects[i].ypos;
 			}
 		}
-		Movement player_movement = read_current_movement(time, objects.physic_objects[0], input, input_timers);
+		read_current_movement(&player_movement, &time, objects.physic_objects[0], input, input_timers);
 		//printf("horizontal: %i\n", player_movement.horizontal);
-		//printf("vertical: %i\n", player_movement.vertical);
+		if (player_movement.vertical > 1) {
+			//printf("vertical: %i\n", player_movement.vertical);
+		}
 		//printf("upward: %i\n", objects.physic_objects[0].upward_collision);
 		//printf("downward: %i\n", objects.physic_objects[0].downward_collision);
 		//printf("left: %i\n", objects.physic_objects[0].left_collision);
 		//printf("right: %i\n", objects.physic_objects[0].right_collision);
 		//printf("horizontal: %i\n", player_movement.horizontal);
-		printf("vertical: %f\n", objects.physic_objects[0].yacc);
+		//printf("vertical: %f\n", objects.physic_objects[0].yacc);
 		apply_movement(time, &objects.physic_objects[0], player_movement);
 		update_timers(&time);
 		render_update(window.render);

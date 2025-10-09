@@ -1,56 +1,82 @@
 #include "player_movement.h"
 
-Movement read_current_movement(Time time, PhysicsObject player, PlayerInput input, PlayerInputTimers timers) {
-	Movement movement = {0};
+void init_movement_timers(Time* time, Movement* movement) {
+	movement->cayote_timer = create_timer(time, COUNT_DOWN, 0.2);
+	movement->last_jump_input = create_timer(time, COUNT_UP, 10.0);
+	movement->jump_cooldown = create_timer(time, COUNT_DOWN, 0.5);
+	movement->wall_jump_cooldown = create_timer(time, COUNT_DOWN, 0.5);
+	movement->flap_cooldown = create_timer(time, COUNT_DOWN, 2.0);
+}
+
+void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
+		PlayerInput input, PlayerInputTimers timers) {
+	movement->horizontal = HORIZONTAL_NONE;
+	movement->vertical = VERTICAL_FALL;
+	movement->painting = false;
+
 	if (player.downward_collision) {
-		if (!input.key_a && input.key_d && read_timer(&time, timers.key_d_last_released) < 2.0) {
-			movement.horizontal = WALK_RIGHT;
-		} else if (!input.key_a && input.key_d && read_timer(&time, timers.key_d_last_released) > 2.0) {
-			movement.horizontal = RUN_RIGHT;
+		set_timer_max(time, movement->flap_cooldown);
+		set_timer_max(time, movement->wall_jump_cooldown);
+		if (!input.key_a && input.key_d && read_timer(time, timers.key_d_last_released) < 0.5) {
+			movement->horizontal = WALK_RIGHT;
+		} else if (!input.key_a && input.key_d && read_timer(time, timers.key_d_last_released) > 0.5) {
+			movement->horizontal = RUN_RIGHT;
 		} 
 
-		if (!input.key_d && input.key_a && read_timer(&time, timers.key_a_last_released) < 2.0) {
-			movement.horizontal = WALK_LEFT;
-		} else if (!input.key_d && input.key_a && read_timer(&time, timers.key_a_last_released) > 2.0) {
-			movement.horizontal = RUN_LEFT;
+		if (!input.key_d && input.key_a && read_timer(time, timers.key_a_last_released) < 0.5) {
+			movement->horizontal = WALK_LEFT;
+		} else if (!input.key_d && input.key_a && read_timer(time, timers.key_a_last_released) > 0.5) {
+			movement->horizontal = RUN_LEFT;
 		} 
 
 		if (input.key_s) {
-			movement.horizontal = SLIDE_AND_PAINT;
+			movement->horizontal = SLIDE_AND_PAINT;
 		}
 
-		if (input.key_space) {
+		if (input.key_space && read_timer(time, timers.key_space_last_released) < 0.05) {
+			reset_timer(time, movement->jump_cooldown);
 			if (input.key_s) {
-				movement.vertical = JUMP_AND_PAINT;
+				movement->vertical = JUMP_AND_PAINT;
 			} else {
-				movement.vertical = JUMP;
+				movement->vertical = JUMP;
 			}
 		}
 	} else if (player.left_collision) {
-		if (input.key_space) {
-			movement.vertical = WALL_JUMP_RIGHT;
+		set_timer_max(time, movement->flap_cooldown);
+		if (input.key_space && read_timer(time, movement->wall_jump_cooldown) == 0.0) {
+			reset_timer(time, movement->wall_jump_cooldown);
+			movement->vertical = WALL_JUMP_RIGHT;
+			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	} else if (player.right_collision) {
-		if (input.key_space) {
-			movement.vertical = WALL_JUMP_LEFT;
+		set_timer_max(time, movement->flap_cooldown);
+		if (input.key_space && read_timer(time, movement->wall_jump_cooldown) == 0.0) {
+			reset_timer(time, movement->wall_jump_cooldown);
+			movement->vertical = WALL_JUMP_LEFT;
+			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
-	}  else {
-		 
+	} else {
 		if (input.key_space) {
-			movement.vertical = FLAP;
+			if ( player.yvel < 0.05 
+					&& read_timer(time, timers.key_space_last_released) < 0.05
+					&& read_timer(time, movement->flap_cooldown) == 0.0) {
+				reset_timer(time, movement->flap_cooldown);
+				movement->vertical = FLAP;
+			} else {
+				movement->vertical = RISE;
+			}
 		} else if (input.key_s) {
-			movement.vertical = FAST_FALL_AND_PAINT;
+			movement->vertical = FAST_FALL_AND_PAINT;
 		}
 
 		if (!input.key_a && input.key_d) {
-			movement.horizontal = AIR_CONTROL_RIGHT;
+			movement->horizontal = AIR_CONTROL_RIGHT;
 		} else if (!input.key_d && input.key_a) {
-			movement.horizontal = AIR_CONTROL_LEFT;
+			movement->horizontal = AIR_CONTROL_LEFT;
 		}  else {
-			movement.horizontal = HORIZONTAL_AIR_NONE;
+			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	}
-	return movement;
 }
 
 void apply_movement(Time time, PhysicsObject* player, Movement movement) {
@@ -59,24 +85,24 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 			player->xacc = -5.4 * (player->xvel > 0.0? 1 : -1);
 			break;
 		case HORIZONTAL_AIR_NONE:
-			player->xvel = fmin(player->xvel, 1.6);
+			player->xvel = fmax(fmin(player->xvel, 2.0), -2.0);
 			player->xacc = 0.0;
 			break;
 		case AIR_CONTROL_RIGHT:
 			player->xacc = 1.2;
-			player->xvel = fmin(player->xvel, 1.6);
+			player->xvel = fmin(player->xvel, 2.0);
 			break;
 		case AIR_CONTROL_LEFT:
 			player->xacc = -1.2;
-			player->xvel = fmax(player->xvel, -1.6);
+			player->xvel = fmax(player->xvel, -2.0);
 			break;
 		case WALK_RIGHT:
 			player->xacc = 5.4;
-			player->xvel = fmin(player->xvel, 1.2);
+			player->xvel = fmin(player->xvel, 0.8);
 			break;
 		case WALK_LEFT:
 			player->xacc = -5.4;
-			player->xvel = fmax(player->xvel, -1.2);
+			player->xvel = fmax(player->xvel, -0.8);
 			break;
 		case RUN_RIGHT:
 			player->xacc = 5.4;
@@ -92,31 +118,38 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 	}
 
 	switch (movement.vertical) {
-		case VERTICAL_NONE:
-			player->yacc = -1.5;
+		case VERTICAL_FALL:
+			player->yacc = -2.0;
+			break;
+		case RISE:
+			player->yacc = -1.0;
 			break;
 		case JUMP_AND_PAINT:
-			player->yvel = 0.5;
+			player->yvel = 0.7;
+			//player->xvel += 0.2 * (player->xvel > 0.0? 1 : -1);
 			break;
 		case JUMP:
-			player->yacc = -0.9;
+			player->yacc = -1.0;
 			player->yvel = 1.0;
 			break;
 		case WALL_JUMP_RIGHT:
-			player->yacc = -0.8;
-			player->yvel = 0.66;
-			player->xvel -= 1.0;
+			player->yacc = -1.0;
+			player->yvel = 0.9;
+			player->xvel = -0.7;
+			player->xpos -= 0.005;
 			break;
 		case WALL_JUMP_LEFT:
-			player->yacc = -0.8;
-			player->yvel = 0.66;
-			player->xvel += 1.0;
+			player->yacc = -1.0;
+			player->yvel = 0.9;
+			player->xvel = 0.5;
+			player->xpos += 0.005;
 			break;
 		case FLAP:
-			//player->yvel = 0.5;
+			player->yvel = 0.7;
 			break;
 		case FAST_FALL_AND_PAINT:
-			player->yacc = -3.0;
+			player->yacc = -3.3333333;
 			break;
 	}
 }
+

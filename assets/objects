@@ -1,8 +1,18 @@
-# test object #
-0, 0, 3, 3, 0, 0, 0;
+# test comment #
+
+0, 3, 3, 3, 0, 0, 0;
 0, 15, 40, 1, 0, 0, 1;
 .
+
+-20, -15, 5, 10, 0, 0, 1;
+0,   -20, 5, 5, 0, 0, 1;
+20,  -22, 5, 3, 0, 0, 1;
 0, -25, 40, 1, 0, 0, 1;
 40, -8, 1, 40, 0, 0, 1;
 -40, -8, 1, 40, 0, 0, 1;
 .
+
+# NOTE: heights notated in grid size, which is defined in the screen_loader.h file #
+# max held jump height: 10 #
+# max short jump height: 5 #
+# max S held jump height: 3 #

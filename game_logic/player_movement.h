@@ -18,7 +18,9 @@ typedef enum HorizontalMovement {
 } HorizontalMovement;
 
 typedef enum VerticalMovement {
-	VERTICAL_NONE,
+	VERTICAL_FALL,
+	RISE,
+	HEAVY_RISE,
 	JUMP_AND_PAINT,
 	JUMP,
 	WALL_JUMP_RIGHT,
@@ -31,9 +33,16 @@ typedef struct Movement {
 	HorizontalMovement horizontal;
 	VerticalMovement vertical;
 	bool painting;
+	uint32_t cayote_timer;
+	uint32_t last_jump_input;
+	uint32_t jump_cooldown;
+	uint32_t wall_jump_cooldown;
+	uint32_t flap_cooldown;
 } Movement;
 
-Movement read_current_movement(Time time, PhysicsObject player, PlayerInput input, PlayerInputTimers timers);
+void init_movement_timers(Time* time, Movement* movement);
+void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
+		PlayerInput input, PlayerInputTimers timers);
 void apply_movement(Time time, PhysicsObject* player, Movement movement);
 
 #endif 

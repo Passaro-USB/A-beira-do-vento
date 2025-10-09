@@ -11,7 +11,10 @@ void load_objects(FILE* file, GameObjects* objects, uint32_t offset) {
 		fread(&c, sizeof(char), 1, file);
 
 		if (c == '#') {
-			in_comment = !in_comment;
+			in_comment = true;
+			continue;
+		} else if (c == '\n') {
+			in_comment = false;
 			continue;
 		} else if (in_comment) {
 			continue;

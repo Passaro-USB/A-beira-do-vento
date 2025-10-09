@@ -21,6 +21,14 @@ void reset_timer(Time* time, uint32_t id) {
 	}
 }
 
+void set_timer_max(Time* time, uint32_t id) {
+	if (time->timers[id].type == COUNT_DOWN || time->timers[id].type == CYCLING_DOWN) {
+		time->timers[id].value = 0.0;
+	} else {
+		time->timers[id].value = time->timers[id].max;
+	}
+}
+
 void update_timers(Time* time) {
 	double now = glfwGetTime();
 	time->delta = now - time->global_timer;
