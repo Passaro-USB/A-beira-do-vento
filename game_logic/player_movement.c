@@ -1,5 +1,7 @@
 #include "player_movement.h"
 
+#define JMPSPD 1.35
+
 void init_movement_timers(Time* time, Movement* movement) {
 	movement->cayote_timer = create_timer(time, COUNT_DOWN, 0.1);
 	movement->last_jump_input = create_timer(time, COUNT_UP, 10.0);
@@ -60,6 +62,8 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	} else {
+		reset_timer(time, timers.key_a_last_released);
+		reset_timer(time, timers.key_d_last_released);
 		if (input.key_space) {
 			if (read_timer(time, movement->cayote_timer) > 0.0 
 				&& (input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
@@ -110,11 +114,11 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 			break;
 		case WALK_RIGHT:
 			player->xacc = 5.4;
-			player->xvel = fmin(player->xvel, 0.8);
+			player->xvel = fmin(player->xvel, 1.0);
 			break;
 		case WALK_LEFT:
 			player->xacc = -5.4;
-			player->xvel = fmax(player->xvel, -0.8);
+			player->xvel = fmax(player->xvel, -1.0);
 			break;
 		case RUN_RIGHT:
 			player->xacc = 5.4;
@@ -131,36 +135,33 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 
 	switch (movement.vertical) {
 		case VERTICAL_FALL:
-			player->yacc = -2.0;
+			player->yacc = -2.5 * (JMPSPD * JMPSPD);
 			break;
 		case RISE:
-			player->yacc = -1.0;
+			player->yacc = -1.0 * (JMPSPD * JMPSPD);
 			break;
 		case JUMP_AND_PAINT:
-			player->yvel = 0.7;
+			player->yvel = 0.7 * JMPSPD;
 			//player->xvel += 0.2 * (player->xvel > 0.0? 1 : -1);
 			break;
 		case JUMP:
-			player->yacc = -1.0;
-			player->yvel = 1.0;
+			player->yvel = 0.9 * JMPSPD;
 			break;
 		case WALL_JUMP_RIGHT:
-			player->yacc = -1.0;
-			player->yvel = 0.9;
-			player->xvel = -0.7;
+			player->yvel = 0.8 * JMPSPD;
+			player->xvel = -0.5;
 			player->xpos -= 0.005;
 			break;
 		case WALL_JUMP_LEFT:
-			player->yacc = -1.0;
-			player->yvel = 0.9;
+			player->yvel = 0.8 * JMPSPD;
 			player->xvel = 0.5;
 			player->xpos += 0.005;
 			break;
 		case FLAP:
-			player->yvel = 0.7;
+			player->yvel = 0.7 * JMPSPD;
 			break;
 		case FAST_FALL_AND_PAINT:
-			player->yacc = -3.3333333;
+			player->yacc = -3.3333333 * (JMPSPD * JMPSPD);
 			break;
 	}
 }
