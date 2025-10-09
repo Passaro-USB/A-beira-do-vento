@@ -1,7 +1,7 @@
 #include "player_movement.h"
 
 void init_movement_timers(Time* time, Movement* movement) {
-	movement->cayote_timer = create_timer(time, COUNT_DOWN, 0.2);
+	movement->cayote_timer = create_timer(time, COUNT_DOWN, 0.1);
 	movement->last_jump_input = create_timer(time, COUNT_UP, 10.0);
 	movement->jump_cooldown = create_timer(time, COUNT_DOWN, 0.5);
 	movement->wall_jump_cooldown = create_timer(time, COUNT_DOWN, 0.5);
@@ -17,6 +17,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 	if (player.downward_collision) {
 		set_timer_max(time, movement->flap_cooldown);
 		set_timer_max(time, movement->wall_jump_cooldown);
+		reset_timer(time, movement->cayote_timer);
 		if (!input.key_a && input.key_d && read_timer(time, timers.key_d_last_released) < 0.5) {
 			movement->horizontal = WALK_RIGHT;
 		} else if (!input.key_a && input.key_d && read_timer(time, timers.key_d_last_released) > 0.5) {
@@ -33,7 +34,8 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			movement->horizontal = SLIDE_AND_PAINT;
 		}
 
-		if (input.key_space && read_timer(time, timers.key_space_last_released) < 0.05) {
+		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
+				&& read_timer(time, timers.key_space_last_released) < 0.05) {
 			reset_timer(time, movement->jump_cooldown);
 			if (input.key_s) {
 				movement->vertical = JUMP_AND_PAINT;
@@ -43,21 +45,31 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 		}
 	} else if (player.left_collision) {
 		set_timer_max(time, movement->flap_cooldown);
-		if (input.key_space && read_timer(time, movement->wall_jump_cooldown) == 0.0) {
+		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
+				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
 			movement->vertical = WALL_JUMP_RIGHT;
 			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	} else if (player.right_collision) {
 		set_timer_max(time, movement->flap_cooldown);
-		if (input.key_space && read_timer(time, movement->wall_jump_cooldown) == 0.0) {
+		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
+				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
 			movement->vertical = WALL_JUMP_LEFT;
 			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	} else {
 		if (input.key_space) {
-			if ( player.yvel < 0.05 
+			if (read_timer(time, movement->cayote_timer) > 0.0 
+				&& (input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
+				&& read_timer(time, timers.key_space_last_released) < 0.05) {
+				if (input.key_s) {
+					movement->vertical = JUMP_AND_PAINT;
+				} else {
+					movement->vertical = JUMP;
+				}
+			} else if ( player.yvel < 0.05 
 					&& read_timer(time, timers.key_space_last_released) < 0.05
 					&& read_timer(time, movement->flap_cooldown) == 0.0) {
 				reset_timer(time, movement->flap_cooldown);
