@@ -99,16 +99,16 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 			player->xacc = -5.4 * (player->xvel > 0.0? 1 : -1);
 			break;
 		case HORIZONTAL_AIR_NONE:
-			player->xvel = fmax(fmin(player->xvel, 2.0), -2.0);
+			player->xvel = fmax(fmin(player->xvel, 1.5), -1.5);
 			player->xacc = 0.0;
 			break;
 		case AIR_CONTROL_RIGHT:
-			player->xacc = 1.2;
-			player->xvel = fmin(player->xvel, 2.0);
+			player->xacc = 2.0;
+			player->xvel = fmin(player->xvel, 1.5);
 			break;
 		case AIR_CONTROL_LEFT:
-			player->xacc = -1.2;
-			player->xvel = fmax(player->xvel, -2.0);
+			player->xacc = -2.0;
+			player->xvel = fmax(player->xvel, -1.5);
 			break;
 		case WALK_RIGHT:
 			player->xacc = 5.4;
