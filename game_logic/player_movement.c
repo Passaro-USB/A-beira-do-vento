@@ -46,7 +46,6 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			}
 		}
 	} else if (player.left_collision) {
-		set_timer_max(time, movement->flap_cooldown);
 		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
 				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
@@ -54,7 +53,6 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	} else if (player.right_collision) {
-		set_timer_max(time, movement->flap_cooldown);
 		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
 				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
@@ -129,6 +127,8 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 			player->xvel = fmax(player->xvel, -1.8);
 			break;
 		case SLIDE_AND_PAINT:
+			player->xvel *= 1 + 1.5 * time.delta;
+			player->xvel = fmin(fmax(player->xvel, -2.0), 2.0);
 			player->xacc = 0.0;
 			break;
 	}
@@ -142,7 +142,6 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 			break;
 		case JUMP_AND_PAINT:
 			player->yvel = 0.7 * JMPSPD;
-			//player->xvel += 0.2 * (player->xvel > 0.0? 1 : -1);
 			break;
 		case JUMP:
 			player->yvel = 0.9 * JMPSPD;
