@@ -96,11 +96,12 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 	switch (movement.horizontal) {
 		case HORIZONTAL_NONE:
-			player->xacc = -5.4 * (player->xvel > 0.0? 1 : -1);
+			player->xacc = -7.2 * (player->xvel > 0.0? 1 : -1);
 			break;
 		case HORIZONTAL_AIR_NONE:
+			player->xacc = -1.2 * (player->xvel > 0.0? 1 : -1);
 			player->xvel = fmax(fmin(player->xvel, 1.5), -1.5);
-			player->xacc = 0.0;
+			//player->xacc = 0.0;
 			break;
 		case AIR_CONTROL_RIGHT:
 			player->xacc = 2.0;
