@@ -14,7 +14,7 @@ out flat uint id;
 void main() {
 	id = ids[gl_InstanceID];
 	vec4 aspect_factor = vec4(height_to_width_ratio, 1.0, height_to_width_ratio, 1.0);
-	vec4 transform = transforms[gl_InstanceID] * aspect_factor - vec4(camera_pos, 0, 0);
+	vec4 transform = (transforms[gl_InstanceID] - vec4(camera_pos, 0, 0))* aspect_factor ;
 	gl_Position = vec4(transform.xy + position * transform.zw, 0.0, 1.0);
 	texPos = position * 0.5 + 0.5;
 	rel_frag_pos = (transform.xy + position * transform.zw) * 0.5 + 0.5;

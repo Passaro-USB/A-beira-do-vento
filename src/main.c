@@ -43,6 +43,15 @@ int main(void) {
 	init_movement_timers(&time, &player_movement);
 	GameObjects objects = {0};
 	Collision col;
+	float camera_offset_x = 0.0;
+	float camera_offset_y = -0.1;
+	float camera_x = 0;
+	float camera_y = 0;
+	float camera_f = 4.0;
+	float camera_tolerance_x = 0.5;
+	float camera_tolerance_y = 0.4;
+	float camera_max_distance = 0.7;
+	bool tracking = false;
 	
 	load_objects(objects_file, &objects, 0);
 
@@ -60,6 +69,29 @@ int main(void) {
 		render_update_texture_instances(&window.render,
 				atlas, uniforms,
 				objects.sprite_ids, objects.transforms, objects.count);
+
+		float camera_x_diff = objects.physic_objects[0].xpos - camera_x;
+		float camera_y_diff = objects.physic_objects[0].ypos - camera_y;
+		if (fabs(camera_x_diff) < 0.05) {
+			tracking = false;
+		}
+		if (tracking || fabs(camera_x_diff) > camera_tolerance_x) {
+			tracking = true;
+			camera_x = camera_x * (1 - camera_f * time.delta) 
+				+ (objects.physic_objects[0].xpos) * camera_f * time.delta;
+		}
+		if (fabs(camera_x_diff) > camera_max_distance) {
+			camera_x_diff = (camera_max_distance - fabs(camera_x_diff))
+				* (camera_x_diff > 0.0? 1 : -1);
+		}
+		if (fabs(camera_y_diff) > camera_tolerance_y) {
+			camera_y = camera_y * (1 - camera_f * time.delta) 
+				+ objects.physic_objects[0].ypos * camera_f * time.delta;
+		}
+		glUseProgram(window.render.shader_program);
+		glUniform2f(uniforms.camera_pos, camera_x + camera_offset_x,
+				camera_y + camera_offset_y);
+
 		update_input(window.window, &input);
 		update_input_timers(window.window, &input, &time, &input_timers);
 		if (time.delta < 1.0 / 30.0) {

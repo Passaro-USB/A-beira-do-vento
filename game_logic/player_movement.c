@@ -149,12 +149,12 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 			break;
 		case WALL_JUMP_RIGHT:
 			player->yvel = 0.8 * JMPSPD;
-			player->xvel = -0.5;
+			player->xvel = -0.7;
 			player->xpos -= 0.005;
 			break;
 		case WALL_JUMP_LEFT:
 			player->yvel = 0.8 * JMPSPD;
-			player->xvel = 0.5;
+			player->xvel = 0.7;
 			player->xpos += 0.005;
 			break;
 		case FLAP:
