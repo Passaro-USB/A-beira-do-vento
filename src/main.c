@@ -25,13 +25,14 @@ int main(void) {
 		printf("Could not find objects file\n");
 	}
 
-	RenderableTexture atlas = {};
+	RenderableTexture atlas = {.tiles_per_row = 2, .tile_width = 0.5, .tile_height = 0.5};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
 			"atlas.png");
 	glUseProgram(window.render.shader_program);
 	glUniform1f(uniforms.height_to_width_ratio, 600.0 / 800.0);
 	glUniform2f(uniforms.camera_pos, 0.0, 0.0);
+	glUniform2f(uniforms.tile_size, atlas.tile_width, atlas.tile_height);
 
 	make_square_shape_array(&atlas.index_count,
 			&atlas.vao, &atlas.vbo, &atlas.ebo);
@@ -72,6 +73,11 @@ int main(void) {
 
 		float camera_x_diff = objects.physic_objects[0].xpos - camera_x;
 		float camera_y_diff = objects.physic_objects[0].ypos - camera_y;
+		if (objects.physic_objects[0].xvel < -0.1) {
+			objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
+		} else {
+			objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
+		}
 		if (fabs(camera_x_diff) < 0.05) {
 			tracking = false;
 		}

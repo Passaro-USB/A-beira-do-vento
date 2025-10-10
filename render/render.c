@@ -16,6 +16,7 @@ void render_update_texture_instances(Render* render,
 	glUniform4fv(uniforms.transforms, count, (float*)transforms);
 	glUniform2f(uniforms.tile_size, atlas.tile_width, atlas.tile_height);
 	glUniform1ui(uniforms.tiles_per_row, atlas.tiles_per_row);
+
 }
 
 void render_update(Render render) {

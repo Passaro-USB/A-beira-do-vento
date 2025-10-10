@@ -5,9 +5,6 @@
 
 void build_texture_from_file(Window* window, RenderableTexture* texture,
 		TextureRenderUniforms* uniforms, char* path) {
-	texture->tiles_per_row = 1;
-	texture->tile_width = 1;
-	texture->tile_height = 1;
 	load_texture_asset_into(texture, path,
 			GL_RGBA, GL_UNSIGNED_BYTE);
 	uniforms->texture = glGetUniformLocation(window->render.shader_program,

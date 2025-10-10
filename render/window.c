@@ -28,6 +28,8 @@ void window_init(Window* window) {
 		return -1;
 	}
 	glfwSetFramebufferSizeCallback(window->window, _on_window_resize);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  
 }
 
 void window_update_viewport_size(Window* window, TextureRenderUniforms uniforms) {
