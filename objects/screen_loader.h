@@ -11,6 +11,7 @@
 
 #define GRID_SIZE 0.025
 
-void load_objects(FILE* file, GameObjects* objects, uint32_t offset);
+void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint32_t offset);
+void load_templates(FILE* file, GameObjects* templates);
 
 #endif 

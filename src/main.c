@@ -25,6 +25,11 @@ int main(void) {
 		printf("Could not find objects file\n");
 	}
 
+	FILE* templates_file = fopen("templates", "r");
+	if (templates_file == NULL) {
+		printf("Could not find templates file\n");
+	}
+
 	RenderableTexture atlas = {.tiles_per_row = 2, .tile_width = 0.5, .tile_height = 0.5};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
@@ -42,6 +47,7 @@ int main(void) {
 	PlayerInputTimers input_timers = create_input_timers(&time);
 	Movement player_movement = {0};
 	init_movement_timers(&time, &player_movement);
+	GameObjects templates = {0};
 	GameObjects objects = {0};
 	Collision col;
 	float camera_offset_x = 0.0;
@@ -54,12 +60,13 @@ int main(void) {
 	float camera_max_distance = 0.7;
 	bool tracking = false;
 	
-	load_objects(objects_file, &objects, 0);
+	load_templates(templates_file, &templates);
+	load_objects(objects_file, &templates, &objects, 0);
 
 	//objects.physic_objects[0].bounce = 1.0;
 	//objects.physic_objects[0].yvel = -0.5;
 
-	load_objects(objects_file, &objects, 2);
+	load_objects(objects_file, &templates, &objects, 2);
 
 	time.global_timer = glfwGetTime();
 	glViewport(0, 0, 800, 600);
@@ -139,5 +146,6 @@ int main(void) {
 	delete_texture(&atlas);
 	window_close(&window);
 	fclose(objects_file);
+	fclose(templates_file);
 	return 0;
 }
