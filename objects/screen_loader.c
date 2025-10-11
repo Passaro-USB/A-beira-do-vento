@@ -68,7 +68,7 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 
 void load_templates(FILE* file, GameObjects* templates) {
 	char c;
-	int32_t data[3] = {0}; // id, sprite, fixed
+	uint32_t data[3] = {0}; // id, sprite, fixed
 	uint32_t index = 0;
 	bool in_comment = false;
 	while (c != EOF) {
@@ -109,4 +109,92 @@ void load_templates(FILE* file, GameObjects* templates) {
 			}
 		}
 	} 
+}
+
+void load_animations(FILE* file, Animation* animation) {
+	char c;
+	uint32_t index = 0;
+	animation[0].sprites = malloc(sizeof(uint32_t));
+	animation[0].durations = malloc(sizeof(float));
+	*animation[0].sprites = 0;
+	*animation[0].durations = 0;
+	animation[0].count = 0;
+	uint32_t count = 0;
+	bool in_comment = false;
+	bool id_read = false;
+	while (c != EOF) {
+		fread(&c, sizeof(char), 1, file);
+
+		if (c == '#') {
+			in_comment = true;
+			continue;
+		} else if (c == '\n') {
+			in_comment = false;
+			continue;
+		} else if (in_comment) {
+			continue;
+		}
+
+		if (c == '.') {
+			break;
+		}
+
+		if (isdigit(c)) {
+			if (!id_read) {
+				animation[count].id *= 10;
+				animation[count].id += c - '0';
+			} else if (index % 2 == 0) {
+				animation[count].sprites[animation[count].count]
+					*= 10;
+				animation[count].sprites[animation[count].count]
+					+= c - '0';
+			} else {
+				animation[count].durations[animation[count].count]
+					*= 10;
+				animation[count].durations[animation[count].count]
+					+= c - '0';
+			}
+		} else {
+			switch (c) {
+				case ',':
+					if (id_read) {
+						index ++;
+					} else {
+						id_read = true;
+						break;
+					}
+					if (index % 2 == 1) {
+						break;
+					}
+					animation[count].count ++;
+					animation[count].sprites = 
+						realloc(animation[count].sprites,
+							animation[count].count * sizeof(uint32_t));
+					animation[count].durations
+						= realloc(animation[count].durations, sizeof(float));
+					animation[count].sprites[animation[count].count] = 0;
+					animation[count].durations[animation[count].count] = 0;
+					break;
+				case ';':
+					index = 0;
+					count++;
+					animation[count].sprites = malloc(sizeof(uint32_t));
+					animation[count].durations = malloc(sizeof(float));
+					*animation[count].sprites = 0;
+					*animation[count].durations = 0;
+					animation[count].count = 0;
+					id_read = false;
+					break;
+				default:
+					break;
+			}
+		}
+	} 
+}
+
+void free_animations(Animation* animations, size_t count) {
+	for (size_t i = 0; i < count; i++) {
+		free(animations[i].sprites);
+		free(animations[i].durations);
+	}
 }

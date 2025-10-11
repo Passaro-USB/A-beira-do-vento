@@ -30,6 +30,11 @@ int main(void) {
 		printf("Could not find templates file\n");
 	}
 
+	FILE* animations_file = fopen("animations", "r");
+	if (animations_file == NULL) {
+		printf("Could not find animations file\n");
+	}
+
 	RenderableTexture atlas = {.tiles_per_row = 2, .tile_width = 0.5, .tile_height = 0.5};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
@@ -59,6 +64,9 @@ int main(void) {
 	float camera_tolerance_y = 0.4;
 	float camera_max_distance = 0.7;
 	bool tracking = false;
+
+	Animation animations[2];
+	load_animations(animations_file, &animations);
 	
 	load_templates(templates_file, &templates);
 	load_objects(objects_file, &templates, &objects, 0);
@@ -145,7 +153,9 @@ int main(void) {
 	}
 	delete_texture(&atlas);
 	window_close(&window);
+	free_animations(animations, 2);
 	fclose(objects_file);
 	fclose(templates_file);
+	fclose(animations_file);
 	return 0;
 }
