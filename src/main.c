@@ -14,6 +14,11 @@
 #include "objects.h"
 #include "player_movement.h"
 
+#define SCREEN_SPACE_BEGIN 1
+#define MAX_SCREENS 4
+#define MAX_OBJECTS_PER_SCREEN 5
+#define SCREEN_SIZE (40 * GRID_SIZE)
+
 int main(void) {
 	Window window = {};
 	window_init(&window);
@@ -70,11 +75,11 @@ int main(void) {
 	
 	load_templates(templates_file, &templates);
 	load_objects(objects_file, &templates, &objects, 0);
-
-	//objects.physic_objects[0].bounce = 1.0;
-	//objects.physic_objects[0].yvel = -0.5;
-
-	load_objects(objects_file, &templates, &objects, 2);
+	//load_objects(objects_file, &templates, &objects, 4);
+	uint32_t current_screen = 0;
+	//load_objects(objects_file, &templates, &objects, 8);
+	//load_objects(objects_file, &templates, &objects, 12);
+	//load_objects(objects_file, &templates, &objects, 16);
 
 	time.global_timer = glfwGetTime();
 	glViewport(0, 0, 800, 600);
@@ -84,10 +89,14 @@ int main(void) {
 		window_update_viewport_size(&window, uniforms);
 		render_update_texture_instances(&window.render,
 				atlas, uniforms,
-				objects.sprite_ids, objects.transforms, objects.count);
-
+				objects.sprite_ids, objects.transforms, objects.space);
 		float camera_x_diff = objects.physic_objects[0].xpos - camera_x;
 		float camera_y_diff = objects.physic_objects[0].ypos - camera_y;
+		if (current_screen <= 1 || (objects.physic_objects[0].xpos - SCREEN_SIZE * 0.75 > (current_screen - 1) * SCREEN_SIZE && current_screen < 9)) {
+			current_screen++;
+			load_objects(objects_file, &templates, &objects, SCREEN_SPACE_BEGIN +
+					(current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
+		}
 		if (objects.physic_objects[0].xvel < -0.1) {
 			objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
 		} else {
@@ -116,14 +125,16 @@ int main(void) {
 		update_input(window.window, &input);
 		update_input_timers(window.window, &input, &time, &input_timers);
 		if (time.delta < 1.0 / 30.0) {
-			for (size_t i = 0; i < objects.count; i ++) {
+			for (size_t i = 0; i < objects.space; i ++) {
+				if (!objects.active[i]) {continue;}
 				objects.physic_objects[i].upward_collision = false;
 				objects.physic_objects[i].downward_collision = false;
 				objects.physic_objects[i].left_collision = false;
 				objects.physic_objects[i].right_collision = false;
 				update_object_physics(&objects.physic_objects[i], time);
-				for (size_t j = 0; j < objects.count; j ++) {
+				for (size_t j = 0; j < objects.space; j ++) {
 					if (i == j) {continue;}
+					if (!objects.active[j]) {continue;}
 					col = check_object_collision(time, &objects.physic_objects[i], objects.object_colliders[i],
 							&objects.physic_objects[j], objects.object_colliders[j]);
 					if (col.colliding) {

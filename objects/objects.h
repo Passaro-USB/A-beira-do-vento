@@ -15,6 +15,7 @@ typedef struct GameObjects {
 	uint32_t object_groups[OBJECT_GROUP_SIZE];
 	bool active[OBJECT_GROUP_SIZE];
 	size_t count;
+	size_t space;
 } GameObjects;
 
 typedef struct Screen {

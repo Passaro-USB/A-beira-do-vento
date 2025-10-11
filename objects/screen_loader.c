@@ -41,6 +41,7 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 					negative = false;
 					break;
 				case ';':
+					objects->active[id] = true;
 					objects->object_types[id] = data[0];
 					objects->object_groups[id] = data[1];
 					objects->transforms[id].xpos = data[2] * GRID_SIZE;
@@ -64,6 +65,9 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 			}
 		}
 	} 
+	if (id > objects->space) {
+		objects->space = id;
+	}
 }
 
 void load_templates(FILE* file, GameObjects* templates) {
