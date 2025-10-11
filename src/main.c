@@ -40,6 +40,11 @@ int main(void) {
 		printf("Could not find animations file\n");
 	}
 
+	FILE* sounds_file = fopen("sounds", "r");
+	if (sounds_file == NULL) {
+		printf("Could not find sounds file\n");
+	}
+
 	RenderableTexture atlas = {.tiles_per_row = 2, .tile_width = 0.5, .tile_height = 0.5};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
@@ -73,6 +78,8 @@ int main(void) {
 	Animation animations[2];
 	load_animations(animations_file, &animations);
 	
+	Sound sounds[2];
+	load_sounds(sounds_file, &sounds);
 	load_templates(templates_file, &templates);
 	load_objects(objects_file, &templates, &objects, 0);
 	//load_objects(objects_file, &templates, &objects, 4);
@@ -168,5 +175,6 @@ int main(void) {
 	fclose(objects_file);
 	fclose(templates_file);
 	fclose(animations_file);
+	fclose(sounds_file);
 	return 0;
 }

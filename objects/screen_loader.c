@@ -202,3 +202,61 @@ void free_animations(Animation* animations, size_t count) {
 		free(animations[i].durations);
 	}
 }
+
+void load_sounds(FILE* file, Sound* sounds) {
+	char c;
+	char buffer[16] = {0};
+	uint32_t buffer_len = 0;
+	uint32_t count = 0;
+	bool in_comment = false;
+	bool id_read = false;
+	bool in_string = false;
+	while (c != EOF) {
+		fread(&c, sizeof(char), 1, file);
+
+		if (c == '#') {
+			in_comment = true;
+			continue;
+		} else if (c == '\n') {
+			in_comment = false;
+			continue;
+		} else if (in_comment) {
+			continue;
+		}
+
+		if (c == '\"') {
+			in_string = !in_string;
+			continue;
+		}
+
+		if (!in_string && c == '.') {
+			break;
+		}
+
+		if (isdigit(c)) {
+			if (!id_read) {
+				sounds[count].id *= 10;
+				sounds[count].id += c - '0';
+			} else {
+				buffer[buffer_len++] = c;
+			}
+		} else if (in_string) {
+			buffer[buffer_len++] = c;
+		} else {
+			switch (c) {
+				case ',':
+					id_read = true;
+					buffer_len = 0;
+					memset(buffer, 0, 16 * sizeof(char));
+					break;
+				case ';':
+					printf("%i - '%s'\n", sounds[count].id, buffer);
+					count++;
+					id_read = false;
+					break;
+				default:
+					break;
+			}
+		}
+	} 
+}

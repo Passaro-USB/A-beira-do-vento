@@ -4,7 +4,7 @@ OUTDIR = $(ROOT)/build
 CFLAGS = -MMD -Wall -Wextra -g -I$(ROOT)/dependencies/glew-install/include \
 	 -I$(ROOT)/dependencies/glfw-install/include \
 	 -I$(ROOT)/render -I$(ROOT)/input/ -I$(ROOT)/physics/ -I$(ROOT)/objects/ \
-	 -I$(ROOT)/game_logic/ -I$(ROOT)/animation/ -I$(ROOT)/dependencies/ 
+	 -I$(ROOT)/game_logic/ -I$(ROOT)/animation/ -I$(ROOT)/sound/ -I$(ROOT)/dependencies/ 
 LDFLAGS = -g -L$(ROOT)/dependencies/glew-install/lib -L$(ROOT)/dependencies/glfw-install/lib \
 	  -lglew32  -lglfw3 -lopengl32 -lwinmm -lgdi32 -luser32 -lshell32
 EXE = abdv
