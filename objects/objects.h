@@ -10,10 +10,12 @@ typedef struct GameObjects {
 	PhysicsObject physic_objects[OBJECT_GROUP_SIZE];
 	Collider object_colliders[OBJECT_GROUP_SIZE];
 	Transform transforms[OBJECT_GROUP_SIZE];
+	uint32_t animation_index[OBJECT_GROUP_SIZE];
 	uint32_t sprite_ids[OBJECT_GROUP_SIZE];
 	uint32_t object_types[OBJECT_GROUP_SIZE];
 	uint32_t object_groups[OBJECT_GROUP_SIZE];
 	bool active[OBJECT_GROUP_SIZE];
+	float animation_timers[OBJECT_GROUP_SIZE];
 	size_t count;
 	size_t space;
 } GameObjects;

@@ -132,6 +132,7 @@ int main(void) {
 		update_input(window.window, &input);
 		update_input_timers(window.window, &input, &time, &input_timers);
 		if (time.delta < 1.0 / 30.0) {
+			update_animation(&objects, 0, animations[0], time);
 			for (size_t i = 0; i < objects.space; i ++) {
 				if (!objects.active[i]) {continue;}
 				objects.physic_objects[i].upward_collision = false;
