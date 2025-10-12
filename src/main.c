@@ -45,7 +45,7 @@ int main(void) {
 		printf("Could not find sounds file\n");
 	}
 
-	RenderableTexture atlas = {.tiles_per_row = 2, .tile_width = 0.5, .tile_height = 0.5};
+	RenderableTexture atlas = {.tiles_per_row = 4, .tile_width = 0.25, .tile_height = 0.20};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
 			"atlas.png");
@@ -75,18 +75,20 @@ int main(void) {
 	float camera_max_distance = 0.7;
 	bool tracking = false;
 
-	Animation animations[2];
+	Animation animations[8];
 	load_animations(animations_file, &animations);
 	
 	Sound sounds[2];
 	load_sounds(sounds_file, &sounds);
 	load_templates(templates_file, &templates);
 	load_objects(objects_file, &templates, &objects, 0);
-	//load_objects(objects_file, &templates, &objects, 4);
+	objects.transforms[0].xscale *= 32.0 / 22.0;
+	objects.transforms[0].yscale *= 32.0 / 22.0;
 	uint32_t current_screen = 0;
-	//load_objects(objects_file, &templates, &objects, 8);
-	//load_objects(objects_file, &templates, &objects, 12);
-	//load_objects(objects_file, &templates, &objects, 16);
+
+	uint32_t current_animation = 0;
+	uint32_t triggered_animation = 0;
+	bool animation_played = false;
 
 	time.global_timer = glfwGetTime();
 	glViewport(0, 0, 800, 600);
@@ -99,15 +101,10 @@ int main(void) {
 				objects.sprite_ids, objects.transforms, objects.space);
 		float camera_x_diff = objects.physic_objects[0].xpos - camera_x;
 		float camera_y_diff = objects.physic_objects[0].ypos - camera_y;
-		if (current_screen <= 1 || (objects.physic_objects[0].xpos - SCREEN_SIZE * 0.75 > (current_screen - 1) * SCREEN_SIZE && current_screen < 9)) {
+		if (current_screen <= 1 || (objects.physic_objects[0].xpos - SCREEN_SIZE * 0.50 > (current_screen - 1) * SCREEN_SIZE && current_screen < 9)) {
 			current_screen++;
 			load_objects(objects_file, &templates, &objects, SCREEN_SPACE_BEGIN +
 					(current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
-		}
-		if (objects.physic_objects[0].xvel < -0.1) {
-			objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
-		} else {
-			objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
 		}
 		if (fabs(camera_x_diff) < 0.05) {
 			tracking = false;
@@ -132,7 +129,6 @@ int main(void) {
 		update_input(window.window, &input);
 		update_input_timers(window.window, &input, &time, &input_timers);
 		if (time.delta < 1.0 / 30.0) {
-			update_animation(&objects, 0, animations[0], time);
 			for (size_t i = 0; i < objects.space; i ++) {
 				if (!objects.active[i]) {continue;}
 				objects.physic_objects[i].upward_collision = false;
@@ -154,6 +150,61 @@ int main(void) {
 			}
 		}
 		read_current_movement(&player_movement, &time, objects.physic_objects[0], input, input_timers);
+		if (objects.physic_objects[0].downward_collision) {
+			if (objects.physic_objects[0].xvel < -0.1) {
+				objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
+			} else if (objects.physic_objects[0].xvel > 0.1) {
+				objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
+			}
+			if (player_movement.horizontal == SLIDE_AND_PAINT) {
+				triggered_animation = 6;
+			} else if (player_movement.horizontal == HORIZONTAL_NONE) {
+				triggered_animation = 0;
+			} else {
+				triggered_animation = 1;
+			}
+		} else if (objects.physic_objects[0].left_collision) {
+			objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
+			triggered_animation = 7;
+		} else if (objects.physic_objects[0].right_collision) {
+			objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
+			triggered_animation = 7;
+		} else {
+			if (objects.physic_objects[0].xvel < -0.1) {
+				objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
+			} else {
+				objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
+			}
+			if (player_movement.vertical == RISE) {
+				triggered_animation = 2;
+			} else if (player_movement.vertical == VERTICAL_FALL) {
+				triggered_animation = 4;
+			} else if (player_movement.vertical == JUMP) {
+				triggered_animation = 2;
+			} else if (player_movement.vertical == JUMP_AND_PAINT) {
+				triggered_animation = 5;
+			} else if (player_movement.vertical == FLAP || player_movement.vertical == WALL_JUMP_LEFT 
+					|| player_movement.vertical == WALL_JUMP_RIGHT) {
+				triggered_animation = 3;
+			}
+		}
+
+		if (current_animation == 3 || current_animation == 5) {
+			if (animation_played && objects.animation_index[0] == 0) {
+				current_animation = triggered_animation;
+				animation_played = false;
+			} else if (objects.animation_index[0] == animations[current_animation].count) {
+				animation_played = true;
+			}
+		} else {
+			current_animation = triggered_animation;
+		}
+
+		if (current_animation == 1) {
+			update_animation(&objects, 0, animations[current_animation], time, objects.physic_objects[0].xvel * 1.5);
+		} else {
+			update_animation(&objects, 0, animations[current_animation], time, 1);
+		}
 		//printf("horizontal: %i\n", player_movement.horizontal);
 		if (player_movement.vertical > 1) {
 			//printf("vertical: %i\n", player_movement.vertical);

@@ -1,4 +1,10 @@
 # NOTE: due to poor implementation, last one MUST be semicolon-less
-0, [2, 1000, 3, 100];
-1, [3, 1000]
+0, [12, 1000, 13, 100]; # Idle
+1, [10, 125, 12, 75, 11, 125, 12, 75, 4, 125, 6, 75, 5, 125, 6, 75]; # walk
+2, [14, 100]; # Jump rising
+3, [8, 100]; # Just flapping
+4, [15, 0]; # Falling
+5, [3, 200]; # Slide on air while rising
+6, [2, 0]; # Slide or fast-falling
+7, [16, 0] # On da wall
 .

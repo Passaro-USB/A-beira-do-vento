@@ -13,6 +13,6 @@ typedef struct Animation {
 	uint32_t id;
 } Animation;
 
-void update_animation(GameObjects* objects, uint32_t id, Animation type, Time time);
+void update_animation(GameObjects* objects, uint32_t id, Animation type, Time time, float speed);
 
 #endif 

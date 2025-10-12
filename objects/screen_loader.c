@@ -173,9 +173,10 @@ void load_animations(FILE* file, Animation* animation) {
 					animation[count].count ++;
 					animation[count].sprites = 
 						realloc(animation[count].sprites,
-							animation[count].count * sizeof(uint32_t));
+							(animation[count].count + 1) * sizeof(uint32_t));
 					animation[count].durations
-						= realloc(animation[count].durations, sizeof(float));
+						= realloc(animation[count].durations,
+							(animation[count].count + 1) * sizeof(float));
 					animation[count].sprites[animation[count].count] = 0;
 					animation[count].durations[animation[count].count] = 0;
 					break;

@@ -1,5 +1,5 @@
 # type/sprite/fixed? #
-0, 2, 0; # player #
+0, 12, 0; # player #
 1, 0, 1; # ground #
 2, 1, 1; # wall #
 .

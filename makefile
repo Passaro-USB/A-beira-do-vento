@@ -16,14 +16,15 @@ PHYSICS = $(wildcard $(ROOT)/physics/*.c)
 OBJECTS = $(wildcard $(ROOT)/objects/*.c)
 GAMELOGIC = $(wildcard $(ROOT)/game_logic/*.c)
 ANIMATION = $(wildcard $(ROOT)/animation/*.c)
+SOUND = $(wildcard $(ROOT)/sound/*.c)
 OUT =  $(SRC:$(ROOT)/src/%.c=$(OUTDIR)/%.o) $(RENDER:$(ROOT)/render/%.c=$(OUTDIR)/%.o) \
 	$(INPUT:$(ROOT)/input/%.c=$(OUTDIR)/%.o) $(PHYSICS:$(ROOT)/physics/%.c=$(OUTDIR)/%.o) \
 	$(OBJECTS:$(ROOT)/objects/%.c=$(OUTDIR)/%.o) $(GAMELOGIC:$(ROOT)/game_logic/%.c=$(OUTDIR)/%.o) \
-	$(ANIMATION:$(ROOT)/animation/%.c=$(OUTDIR)/%.o)
+	$(ANIMATION:$(ROOT)/animation/%.c=$(OUTDIR)/%.o) $(SOUND:$(ROOT)/sound/%.c=$(OUTDIR)/%.o)
 DEP = $(SRC:$(ROOT)/%.c=$(OUTDIR)/%.d) $(RENDER:$(ROOT)/%.c=$(OUTDIR)/%.d) \
 	$(INPUT:$(ROOT)/%.c=$(OUTDIR)/%.d) $(PHYSICS:$(ROOT)/physics/%.c=$(OUTDIR)/%.d) \
 	$(OBJECTS:$(ROOT)/objects/%.c=$(OUTDIR)/%.d) $(GAMELOGIC:$(ROOT)/game_logic/%.c=$(OUTDIR)/%.d) \
-	$(ANIMATION:$(ROOT)/animation/%.c=$(OUTDIR)/%.d)
+	$(ANIMATION:$(ROOT)/animation/%.c=$(OUTDIR)/%.d) $(SOUND:$(ROOT)/sound/%.c=$(OUTDIR)/%.d)
 
 .PHONY: run
 run: $(OUTDIR) assets $(OUTDIR)/glew32.dll $(OUTDIR)/$(EXE).exe
@@ -66,6 +67,10 @@ $(OUTDIR)/%.o: $(ROOT)/game_logic/%.c
 -include $(DEP)
 
 $(OUTDIR)/%.o: $(ROOT)/animation/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
+-include $(DEP)
+
+$(OUTDIR)/%.o: $(ROOT)/sound/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 -include $(DEP)
 
