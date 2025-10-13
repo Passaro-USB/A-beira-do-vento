@@ -175,17 +175,24 @@ int main(void) {
 			} else {
 				objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
 			}
-			if (player_movement.vertical == RISE) {
-				triggered_animation = 2;
-			} else if (player_movement.vertical == VERTICAL_FALL) {
-				triggered_animation = 4;
-			} else if (player_movement.vertical == JUMP) {
-				triggered_animation = 2;
-			} else if (player_movement.vertical == JUMP_AND_PAINT) {
-				triggered_animation = 5;
-			} else if (player_movement.vertical == FLAP || player_movement.vertical == WALL_JUMP_LEFT 
-					|| player_movement.vertical == WALL_JUMP_RIGHT) {
-				triggered_animation = 3;
+			if (objects.physic_objects[0].yvel < 0.0) {
+				if (input.key_s) {
+					triggered_animation = 5;
+				} else if (player_movement.vertical == VERTICAL_FALL) {
+					triggered_animation = 4;
+				}
+			} else {
+				if (input.key_s) {
+					triggered_animation = 6;
+				} else if (player_movement.vertical == VERTICAL_FALL) {
+					triggered_animation = 4;
+				} else if (player_movement.vertical == JUMP) {
+					triggered_animation = 2;
+				} else if (read_timer(&time, player_movement.flap_cooldown) > 0 && input.key_space) {
+					triggered_animation = 3;
+				} else if (player_movement.vertical == RISE) {
+					triggered_animation = 2;
+				} 
 			}
 		}
 
