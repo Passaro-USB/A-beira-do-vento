@@ -13,6 +13,7 @@
 #include "physics.h"
 #include "objects.h"
 #include "player_movement.h"
+#include "camera.h"
 
 #define SCREEN_SPACE_BEGIN 1
 #define MAX_SCREENS 4
@@ -65,15 +66,17 @@ int main(void) {
 	GameObjects templates = {0};
 	GameObjects objects = {0};
 	Collision col;
-	float camera_offset_x = 0.0;
-	float camera_offset_y = -0.1;
-	float camera_x = 0;
-	float camera_y = 0;
-	float camera_f = 4.0;
-	float camera_tolerance_x = 0.5;
-	float camera_tolerance_y = 0.4;
-	float camera_max_distance = 0.7;
-	bool tracking = false;
+	Camera camera = {
+		.offset_x = 0.0,
+		.offset_y = -0.1,
+		.x = 0,
+		.y = 0,
+		.f = 4.0,
+		.tolerance_x = 0.5,
+		.tolerance_y = 0.4,
+		.max_distance = 0.7,
+		.tracking = false,
+	};
 
 	Animation animations[8];
 	load_animations(animations_file, &animations);
@@ -99,32 +102,15 @@ int main(void) {
 		render_update_texture_instances(&window.render,
 				atlas, uniforms,
 				objects.sprite_ids, objects.transforms, objects.space);
-		float camera_x_diff = objects.physic_objects[0].xpos - camera_x;
-		float camera_y_diff = objects.physic_objects[0].ypos - camera_y;
 		if (current_screen <= 1 || (objects.physic_objects[0].xpos - SCREEN_SIZE * 0.50 > (current_screen - 1) * SCREEN_SIZE && current_screen < 9)) {
 			current_screen++;
 			load_objects(objects_file, &templates, &objects, SCREEN_SPACE_BEGIN +
 					(current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
 		}
-		if (fabs(camera_x_diff) < 0.05) {
-			tracking = false;
-		}
-		if (tracking || fabs(camera_x_diff) > camera_tolerance_x) {
-			tracking = true;
-			camera_x = camera_x * (1 - camera_f * time.delta) 
-				+ (objects.physic_objects[0].xpos) * camera_f * time.delta;
-		}
-		if (fabs(camera_x_diff) > camera_max_distance) {
-			camera_x_diff = (camera_max_distance - fabs(camera_x_diff))
-				* (camera_x_diff > 0.0? 1 : -1);
-		}
-		if (fabs(camera_y_diff) > camera_tolerance_y) {
-			camera_y = camera_y * (1 - camera_f * time.delta) 
-				+ objects.physic_objects[0].ypos * camera_f * time.delta;
-		}
+		update_camera(&camera, objects.physic_objects[0], time);
 		glUseProgram(window.render.shader_program);
-		glUniform2f(uniforms.camera_pos, camera_x + camera_offset_x,
-				camera_y + camera_offset_y);
+		glUniform2f(uniforms.camera_pos, camera.x + camera.offset_x,
+				camera.y + camera.offset_y);
 
 		update_input(window.window, &input);
 		update_input_timers(window.window, &input, &time, &input_timers);
