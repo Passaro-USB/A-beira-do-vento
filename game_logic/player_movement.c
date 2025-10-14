@@ -6,7 +6,7 @@ void init_movement_timers(Time* time, Movement* movement) {
 	movement->cayote_timer = create_timer(time, COUNT_DOWN, 0.15);
 	movement->last_jump_input = create_timer(time, COUNT_UP, 10.0);
 	movement->jump_cooldown = create_timer(time, COUNT_DOWN, 0.5);
-	movement->wall_jump_cooldown = create_timer(time, COUNT_DOWN, 0.5);
+	movement->wall_jump_cooldown = create_timer(time, COUNT_DOWN, 0.3);
 }
 
 void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
@@ -46,16 +46,19 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			}
 		}
 	} else if (player.left_collision) {
+		movement->flap_used = true;
 		movement->horizontal = HORIZONTAL_ON_WALL_LEFT;
-		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
+		if ((input.key_space)
 				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
 			movement->vertical = WALL_JUMP_RIGHT;
 			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	} else if (player.right_collision) {
+		movement->flap_used = true;
 		movement->horizontal = HORIZONTAL_ON_WALL_RIGHT;
-		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
+		//  || read_timer(time, timers.key_space_last_pressed) < 0.1
+		if ((input.key_space)
 				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
 			movement->vertical = WALL_JUMP_LEFT;
@@ -75,7 +78,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 				}
 				//player.yvel < 0.05 
 			} else if (read_timer(time, timers.key_space_last_released) < 0.05
-					&& movement->flap_used) {
+					&& read_timer(time, movement->wall_jump_cooldown) == 0.0 && movement->flap_used) {
 				movement->flap_used = false;
 				movement->vertical = FLAP;
 			} else {

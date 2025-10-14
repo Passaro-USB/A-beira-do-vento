@@ -85,7 +85,7 @@ int main(void) {
 	load_sounds(sounds_file, &sounds);
 	load_templates(templates_file, &templates);
 	load_objects(objects_file, &templates, &objects, 0);
-	objects.transforms[0].xscale *= 32.0 / 22.0 * 3.0 / 2.0;
+	objects.transforms[0].xscale *= 32.0 / 22.0;
 	objects.transforms[0].yscale *= 32.0 / 22.0;
 	uint32_t current_screen = 0;
 
