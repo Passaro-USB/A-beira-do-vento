@@ -3,11 +3,10 @@
 #define JMPSPD 1.35
 
 void init_movement_timers(Time* time, Movement* movement) {
-	movement->cayote_timer = create_timer(time, COUNT_DOWN, 0.1);
+	movement->cayote_timer = create_timer(time, COUNT_DOWN, 0.15);
 	movement->last_jump_input = create_timer(time, COUNT_UP, 10.0);
 	movement->jump_cooldown = create_timer(time, COUNT_DOWN, 0.5);
 	movement->wall_jump_cooldown = create_timer(time, COUNT_DOWN, 0.5);
-	movement->flap_cooldown = create_timer(time, COUNT_DOWN, 2.0);
 }
 
 void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
@@ -17,9 +16,10 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 	movement->painting = false;
 
 	if (player.downward_collision) {
-		set_timer_max(time, movement->flap_cooldown);
+		movement->flap_used = true;
 		set_timer_max(time, movement->wall_jump_cooldown);
 		reset_timer(time, movement->cayote_timer);
+		movement->vertical = VERTICAL_ON_GROUND;
 		if (!input.key_a && input.key_d && read_timer(time, timers.key_d_last_released) < 0.5) {
 			movement->horizontal = WALK_RIGHT;
 		} else if (!input.key_a && input.key_d && read_timer(time, timers.key_d_last_released) > 0.5) {
@@ -46,6 +46,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			}
 		}
 	} else if (player.left_collision) {
+		movement->horizontal = HORIZONTAL_ON_WALL_LEFT;
 		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
 				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
@@ -53,6 +54,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	} else if (player.right_collision) {
+		movement->horizontal = HORIZONTAL_ON_WALL_RIGHT;
 		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
 				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
@@ -71,10 +73,10 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 				} else {
 					movement->vertical = JUMP;
 				}
-			} else if ( player.yvel < 0.05 
-					&& read_timer(time, timers.key_space_last_released) < 0.05
-					&& read_timer(time, movement->flap_cooldown) == 0.0) {
-				reset_timer(time, movement->flap_cooldown);
+				//player.yvel < 0.05 
+			} else if (read_timer(time, timers.key_space_last_released) < 0.05
+					&& movement->flap_used) {
+				movement->flap_used = false;
 				movement->vertical = FLAP;
 			} else {
 				movement->vertical = RISE;
@@ -97,6 +99,14 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 	switch (movement.horizontal) {
 		case HORIZONTAL_NONE:
 			player->xacc = -7.2 * (player->xvel > 0.0? 1 : -1);
+			break;
+		case HORIZONTAL_ON_WALL_LEFT:
+			player->xvel = 0.0;
+			player->yvel += -4.5 * time.delta * (player->yvel > 0.0? 1 : -1);
+			break;
+		case HORIZONTAL_ON_WALL_RIGHT:
+			player->xvel = 0.0;
+			player->yvel += -4.5 * time.delta * (player->yvel > 0.0? 1 : -1);
 			break;
 		case HORIZONTAL_AIR_NONE:
 			player->xacc = -1.2 * (player->xvel > 0.0? 1 : -1);
@@ -135,6 +145,7 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 	}
 
 	switch (movement.vertical) {
+		case VERTICAL_ON_GROUND:
 		case VERTICAL_FALL:
 			player->yacc = -2.5 * (JMPSPD * JMPSPD);
 			break;
@@ -148,11 +159,11 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 			player->yvel = 0.9 * JMPSPD;
 			break;
 		case WALL_JUMP_RIGHT:
-			player->yvel = 0.8 * JMPSPD;
+			player->yvel = 0.7 * JMPSPD;
 			player->xvel = -0.7;
 			break;
 		case WALL_JUMP_LEFT:
-			player->yvel = 0.8 * JMPSPD;
+			player->yvel = 0.7 * JMPSPD;
 			player->xvel = 0.7;
 			break;
 		case FLAP:

@@ -17,7 +17,7 @@
 
 #define SCREEN_SPACE_BEGIN 1
 #define MAX_SCREENS 4
-#define MAX_OBJECTS_PER_SCREEN 5
+#define MAX_OBJECTS_PER_SCREEN 8
 #define SCREEN_SIZE (40 * GRID_SIZE)
 
 int main(void) {
@@ -85,7 +85,7 @@ int main(void) {
 	load_sounds(sounds_file, &sounds);
 	load_templates(templates_file, &templates);
 	load_objects(objects_file, &templates, &objects, 0);
-	objects.transforms[0].xscale *= 32.0 / 22.0;
+	objects.transforms[0].xscale *= 32.0 / 22.0 * 3.0 / 2.0;
 	objects.transforms[0].yscale *= 32.0 / 22.0;
 	uint32_t current_screen = 0;
 
@@ -136,7 +136,7 @@ int main(void) {
 			}
 		}
 		read_current_movement(&player_movement, &time, objects.physic_objects[0], input, input_timers);
-		if (objects.physic_objects[0].downward_collision) {
+		if (player_movement.vertical == VERTICAL_ON_GROUND) {
 			if (objects.physic_objects[0].xvel < -0.1) {
 				objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
 			} else if (objects.physic_objects[0].xvel > 0.1) {
@@ -149,11 +149,11 @@ int main(void) {
 			} else {
 				triggered_animation = 1;
 			}
-		} else if (objects.physic_objects[0].left_collision) {
-			objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
-			triggered_animation = 7;
-		} else if (objects.physic_objects[0].right_collision) {
+		} else if (player_movement.horizontal == HORIZONTAL_ON_WALL_RIGHT) {
 			objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
+			triggered_animation = 7;
+		} else if (player_movement.horizontal == HORIZONTAL_ON_WALL_LEFT) {
+			objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
 			triggered_animation = 7;
 		} else {
 			if (objects.physic_objects[0].xvel < -0.1) {
@@ -174,7 +174,7 @@ int main(void) {
 					triggered_animation = 4;
 				} else if (player_movement.vertical == JUMP) {
 					triggered_animation = 2;
-				} else if (read_timer(&time, player_movement.flap_cooldown) > 0 && input.key_space) {
+				} else if (player_movement.flap_used && input.key_space) {
 					triggered_animation = 3;
 				} else if (player_movement.vertical == RISE) {
 					triggered_animation = 2;
