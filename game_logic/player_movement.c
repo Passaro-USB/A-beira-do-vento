@@ -16,7 +16,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 	movement->painting = false;
 
 	if (player.downward_collision) {
-		movement->flap_used = true;
+		movement->can_flap = true;
 		set_timer_max(time, movement->wall_jump_cooldown);
 		reset_timer(time, movement->cayote_timer);
 		movement->vertical = VERTICAL_ON_GROUND;
@@ -46,7 +46,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			}
 		}
 	} else if (player.left_collision) {
-		movement->flap_used = true;
+		movement->can_flap = true;
 		movement->horizontal = HORIZONTAL_ON_WALL_LEFT;
 		if ((input.key_space)
 				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
@@ -55,7 +55,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	} else if (player.right_collision) {
-		movement->flap_used = true;
+		movement->can_flap = true;
 		movement->horizontal = HORIZONTAL_ON_WALL_RIGHT;
 		//  || read_timer(time, timers.key_space_last_pressed) < 0.1
 		if ((input.key_space)
@@ -78,8 +78,8 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 				}
 				//player.yvel < 0.05 
 			} else if (read_timer(time, timers.key_space_last_released) < 0.05
-					&& read_timer(time, movement->wall_jump_cooldown) == 0.0 && movement->flap_used) {
-				movement->flap_used = false;
+					&& read_timer(time, movement->wall_jump_cooldown) == 0.0 && movement->can_flap) {
+				movement->can_flap = false;
 				movement->vertical = FLAP;
 			} else {
 				movement->vertical = RISE;

@@ -14,6 +14,7 @@
 #include "objects.h"
 #include "player_movement.h"
 #include "camera.h"
+#include "player_animation.h"
 
 #define SCREEN_SPACE_BEGIN 1
 #define MAX_SCREENS 4
@@ -92,6 +93,7 @@ int main(void) {
 	uint32_t current_animation = 0;
 	uint32_t triggered_animation = 0;
 	bool animation_played = false;
+	PlayerAnimation animation = {0};
 
 	time.global_timer = glfwGetTime();
 	glViewport(0, 0, 800, 600);
@@ -136,68 +138,8 @@ int main(void) {
 			}
 		}
 		read_current_movement(&player_movement, &time, objects.physic_objects[0], input, input_timers);
-		if (player_movement.vertical == VERTICAL_ON_GROUND) {
-			if (objects.physic_objects[0].xvel < -0.1) {
-				objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
-			} else if (objects.physic_objects[0].xvel > 0.1) {
-				objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
-			}
-			if (player_movement.horizontal == SLIDE_AND_PAINT) {
-				triggered_animation = 6;
-			} else if (player_movement.horizontal == HORIZONTAL_NONE) {
-				triggered_animation = 0;
-			} else {
-				triggered_animation = 1;
-			}
-		} else if (player_movement.horizontal == HORIZONTAL_ON_WALL_RIGHT) {
-			objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
-			triggered_animation = 7;
-		} else if (player_movement.horizontal == HORIZONTAL_ON_WALL_LEFT) {
-			objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
-			triggered_animation = 7;
-		} else {
-			if (objects.physic_objects[0].xvel < -0.1) {
-				objects.transforms[0].xscale = -fabs(objects.transforms[0].xscale);
-			} else {
-				objects.transforms[0].xscale = fabs(objects.transforms[0].xscale);
-			}
-			if (objects.physic_objects[0].yvel < -0.1) {
-				if (input.key_s) {
-					triggered_animation = 5;
-				} else if (player_movement.vertical == VERTICAL_FALL) {
-					triggered_animation = 4;
-				}
-			} else if (objects.physic_objects[0].yvel > 0.1) {
-				if (input.key_s) {
-					triggered_animation = 6;
-				} else if (player_movement.vertical == VERTICAL_FALL) {
-					triggered_animation = 4;
-				} else if (player_movement.vertical == JUMP) {
-					triggered_animation = 2;
-				} else if (player_movement.flap_used && input.key_space) {
-					triggered_animation = 3;
-				} else if (player_movement.vertical == RISE) {
-					triggered_animation = 2;
-				} 
-			}
-		}
-
-		if (current_animation == 3 || current_animation == 5) {
-			if (animation_played && objects.animation_index[0] == 0) {
-				current_animation = triggered_animation;
-				animation_played = false;
-			} else if (objects.animation_index[0] == animations[current_animation].count) {
-				animation_played = true;
-			}
-		} else {
-			current_animation = triggered_animation;
-		}
-
-		if (current_animation == 1) {
-			update_animation(&objects, 0, animations[current_animation], time, fabs(objects.physic_objects[0].xvel) * 1.5);
-		} else {
-			update_animation(&objects, 0, animations[current_animation], time, 1);
-		}
+		update_player_animation(&animation, &time, &objects, 0, player_movement);
+		update_animation(&objects, 0, animations[animation.current_animation], time, animation.speed);
 		//printf("horizontal: %i\n", player_movement.horizontal);
 		if (player_movement.vertical > 1) {
 			//printf("vertical: %i\n", player_movement.vertical);

@@ -41,7 +41,7 @@ typedef struct Movement {
 	uint32_t jump_cooldown;
 	uint32_t wall_jump_cooldown;
 	uint32_t flap_cooldown;
-	bool flap_used;
+	bool can_flap;
 } Movement;
 
 void init_movement_timers(Time* time, Movement* movement);
