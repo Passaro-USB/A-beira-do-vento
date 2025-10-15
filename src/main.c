@@ -11,10 +11,12 @@
 #include "time.h"
 #include "input.h"
 #include "physics.h"
+#include "sound.h"
 #include "objects.h"
 #include "player_movement.h"
 #include "camera.h"
 #include "player_animation.h"
+#include "savefile.h"
 
 #define SCREEN_SPACE_BEGIN 1
 #define MAX_SCREENS 4
@@ -26,6 +28,8 @@ int main(void) {
 	window_init(&window);
 	window.render.shader_program = create_std_program(
 			"vertex.glsl", "frag.glsl");
+
+	Save current_save = read_save_state("save");
 
 	FILE* objects_file = fopen("objects", "r");
 	if (objects_file == NULL) {
@@ -82,12 +86,17 @@ int main(void) {
 	Animation animations[8];
 	load_animations(animations_file, &animations);
 	
-	Sound sounds[2];
+	Sound sounds[2] = {0};
 	load_sounds(sounds_file, &sounds);
 	load_templates(templates_file, &templates);
 	load_objects(objects_file, &templates, &objects, 0);
 	objects.transforms[0].xscale *= 32.0 / 22.0;
 	objects.transforms[0].yscale *= 32.0 / 22.0;
+	printf("%f, %f\n", current_save.player_x, current_save.player_y);
+	objects.physic_objects[0].xpos = current_save.player_x;
+	objects.physic_objects[0].ypos = current_save.player_y;
+	camera.x = current_save.player_x;
+	camera.y = current_save.player_y / 2;
 	uint32_t current_screen = 0;
 
 	uint32_t current_animation = 0;
@@ -104,7 +113,7 @@ int main(void) {
 		render_update_texture_instances(&window.render,
 				atlas, uniforms,
 				objects.sprite_ids, objects.transforms, objects.space);
-		if (current_screen <= 1 || (objects.physic_objects[0].xpos - SCREEN_SIZE * 0.50 > (current_screen - 1) * SCREEN_SIZE && current_screen < 9)) {
+		if (current_screen <= 1 || (objects.physic_objects[0].xpos - SCREEN_SIZE * 0.50 > (current_screen - 1) * SCREEN_SIZE && current_screen < 10)) {
 			current_screen++;
 			load_objects(objects_file, &templates, &objects, SCREEN_SPACE_BEGIN +
 					(current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
@@ -156,6 +165,12 @@ int main(void) {
 		glfwSwapBuffers(window.window);
 		glfwPollEvents();
 	}
+	Save save = {
+		.player_x = objects.physic_objects[0].xpos,
+		.player_y = objects.physic_objects[0].ypos
+	};
+	printf("%f, %f\n", save.player_x, save.player_y);
+	set_save_state(save, "save");
 	delete_texture(&atlas);
 	window_close(&window);
 	free_animations(animations, 2);

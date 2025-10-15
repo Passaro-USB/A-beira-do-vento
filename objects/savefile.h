@@ -1,0 +1,16 @@
+#ifndef SAVEFILE_H
+#define SAVEFILE_H
+
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
+
+typedef struct Save {
+	float player_x;
+	float player_y;
+} Save;
+
+void set_save_state(Save save, char* savefile);
+Save read_save_state(char* savefile);
+
+#endif
