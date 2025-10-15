@@ -27,6 +27,7 @@ void window_init(Window* window) {
 		printf("Glew Initilization Error\n");
 		return -1;
 	}
+	glfwSwapInterval(1);
 	glfwSetFramebufferSizeCallback(window->window, _on_window_resize);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  

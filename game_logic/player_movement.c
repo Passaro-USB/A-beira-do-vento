@@ -102,6 +102,9 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 	switch (movement.horizontal) {
 		case HORIZONTAL_NONE:
 			player->xacc = -7.2 * (player->xvel > 0.0? 1 : -1);
+			if (fabs(player->xvel) < 0.05) {
+				player->xvel = 0;
+			}
 			break;
 		case HORIZONTAL_ON_WALL_LEFT:
 			player->xvel = 0.0;
@@ -116,6 +119,9 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 		case HORIZONTAL_AIR_NONE:
 			player->xacc = -1.2 * (player->xvel > 0.0? 1 : -1);
 			player->xvel = fmax(fmin(player->xvel, 1.5), -1.5);
+			if (fabs(player->xvel) < 0.05) {
+				player->xvel = 0;
+			}
 			break;
 		case AIR_CONTROL_RIGHT:
 			player->xacc = 2.0;

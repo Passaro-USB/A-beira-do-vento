@@ -9,10 +9,10 @@ typedef struct Camera {
 	float offset_y;
 	float x;
 	float y;
-	float f;
+	float fx;
+	float fy;
 	float tolerance_x;
 	float tolerance_y;
-	float max_distance;
 	bool tracking;
 } Camera;
 

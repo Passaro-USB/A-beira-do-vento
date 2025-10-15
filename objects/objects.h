@@ -4,7 +4,7 @@
 #include "render.h"
 #include "physics.h"
 
-#define OBJECT_GROUP_SIZE 128
+#define OBJECT_GROUP_SIZE 32
 
 typedef struct GameObjects {
 	PhysicsObject physic_objects[OBJECT_GROUP_SIZE];

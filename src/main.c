@@ -72,10 +72,10 @@ int main(void) {
 		.offset_y = -0.1,
 		.x = 0,
 		.y = 0,
-		.f = 4.0,
+		.fx = 4.0,
+		.fy = 1.0,
 		.tolerance_x = 0.5,
 		.tolerance_y = 0.4,
-		.max_distance = 0.7,
 		.tracking = false,
 	};
 

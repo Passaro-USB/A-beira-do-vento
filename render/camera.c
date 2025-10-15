@@ -8,15 +8,11 @@ void update_camera(Camera* camera, PhysicsObject player, Time time) {
 	}
 	if (camera->tracking || fabs(camera_x_diff) > camera->tolerance_x) {
 		camera->tracking = true;
-		camera->x = camera->x * (1 - camera->f * time.delta) 
-			+ player.xpos * camera->f * time.delta;
-	}
-	if (fabs(camera_x_diff) > camera->max_distance) {
-		camera_x_diff = (camera->max_distance - fabs(camera_x_diff))
-			* (camera_x_diff > 0.0? 1 : -1);
+		camera->x = camera->x * (1 - camera->fx * time.delta) 
+			+ player.xpos * camera->fx * time.delta;
 	}
 	if (fabs(camera_y_diff) > camera->tolerance_y) {
-		camera->y = camera->y * (1 - camera->f * time.delta) 
-			+ player.ypos * camera->f * time.delta;
+		camera->y = camera->y * (1 - camera->fy * time.delta) 
+			+ player.ypos * camera->fy * time.delta;
 	}
 }
