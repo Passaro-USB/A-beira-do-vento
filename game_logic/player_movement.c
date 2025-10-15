@@ -106,15 +106,16 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 		case HORIZONTAL_ON_WALL_LEFT:
 			player->xvel = 0.0;
 			player->yvel += -4.5 * time.delta * (player->yvel > 0.0? 1 : -1);
+			player->yacc = -1.0 * (JMPSPD * JMPSPD);
 			break;
 		case HORIZONTAL_ON_WALL_RIGHT:
 			player->xvel = 0.0;
 			player->yvel += -4.5 * time.delta * (player->yvel > 0.0? 1 : -1);
+			player->yacc = -1.0 * (JMPSPD * JMPSPD);
 			break;
 		case HORIZONTAL_AIR_NONE:
 			player->xacc = -1.2 * (player->xvel > 0.0? 1 : -1);
 			player->xvel = fmax(fmin(player->xvel, 1.5), -1.5);
-			//player->xacc = 0.0;
 			break;
 		case AIR_CONTROL_RIGHT:
 			player->xacc = 2.0;

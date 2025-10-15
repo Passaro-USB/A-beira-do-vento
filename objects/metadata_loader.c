@@ -1,4 +1,4 @@
-#include "screen_loader.h"
+#include "metadata_loader.h"
 
 void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint32_t offset) {
 	char c;

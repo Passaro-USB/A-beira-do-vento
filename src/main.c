@@ -7,7 +7,7 @@
 #include "render.h"
 #include "shape.h"
 #include "texture_builder.h"
-#include "screen_loader.h"
+#include "metadata_loader.h"
 #include "time.h"
 #include "input.h"
 #include "physics.h"

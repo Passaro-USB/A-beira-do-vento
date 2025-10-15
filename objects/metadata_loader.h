@@ -1,5 +1,5 @@
-#ifndef SCREEN_LOADER_H
-#define SCREEN_LOADER_H
+#ifndef METADATA_LOADER_H
+#define METADATA_LOADER_H
 
 #include <strings.h>
 #include <ctype.h>
