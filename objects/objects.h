@@ -6,6 +6,13 @@
 
 #define OBJECT_GROUP_SIZE 32
 
+typedef struct MenuObjects {
+	Transform transforms[OBJECT_GROUP_SIZE];
+	Transform sprite_slice[OBJECT_GROUP_SIZE];
+	size_t count;
+	size_t space;
+} MenuObjects;
+
 typedef struct GameObjects {
 	PhysicsObject physic_objects[OBJECT_GROUP_SIZE];
 	Collider object_colliders[OBJECT_GROUP_SIZE];

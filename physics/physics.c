@@ -56,6 +56,6 @@ void fix_object_collision(Time time, PhysicsObject* o, Collider col, Collision c
 				o->yvel *= -o->bounce;
 			}
 		}
-		o->yvel *= -o->bounce;
+		//o->yvel *= -o->bounce;
 	}
 }

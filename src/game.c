@@ -1,5 +1,44 @@
 #include "game.h"
 
+void take_screenshot(GameScreenshot* screenshot, Game* game) {
+	memcpy(&screenshot->objects.physic_objects, &game->objects.physic_objects, sizeof(PhysicsObject) * OBJECT_GROUP_SIZE);
+	memcpy(&screenshot->objects.object_colliders, &game->objects.object_colliders, sizeof(Collider) * OBJECT_GROUP_SIZE);
+	memcpy(&screenshot->objects.transforms, &game->objects.transforms, sizeof(Transform) * OBJECT_GROUP_SIZE);
+	memcpy(&screenshot->objects.animation_index, &game->objects.animation_index, sizeof(uint32_t) * OBJECT_GROUP_SIZE);
+	memcpy(&screenshot->objects.sprite_ids, &game->objects.sprite_ids, sizeof(uint32_t) * OBJECT_GROUP_SIZE);
+	memcpy(&screenshot->objects.object_types, &game->objects.object_types, sizeof(uint32_t) * OBJECT_GROUP_SIZE);
+	memcpy(&screenshot->objects.object_groups, &game->objects.object_groups, sizeof(uint32_t) * OBJECT_GROUP_SIZE);
+	memcpy(&screenshot->objects.active, &game->objects.active, sizeof(bool) * OBJECT_GROUP_SIZE);
+	memcpy(&screenshot->objects.animation_timers, &game->objects.animation_timers, sizeof(float) * OBJECT_GROUP_SIZE);
+	screenshot->camera = game->camera;
+	screenshot->current_screen = game->current_screen;
+	screenshot->current_animation = game->current_animation;
+	screenshot->triggered_animation = game->triggered_animation;
+	screenshot->objects_file_pos = ftell(game->objects_file); 
+	screenshot->player_movement = game->player_movement;
+}
+
+void load_screenshot(Game* game, GameScreenshot* screenshot) {
+	for (int i = 0; i < MAX_TIMERS; i++) {game->time.timers[i].value = 0.0;}
+	memcpy(&game->objects.physic_objects, &screenshot->objects.physic_objects, sizeof(PhysicsObject) * OBJECT_GROUP_SIZE);
+	memcpy(&game->objects.object_colliders, &screenshot->objects.object_colliders, sizeof(Collider) * OBJECT_GROUP_SIZE);
+	memcpy(&game->objects.transforms, &screenshot->objects.transforms, sizeof(Transform) * OBJECT_GROUP_SIZE);
+	memcpy(&game->objects.animation_index, &screenshot->objects.animation_index, sizeof(uint32_t) * OBJECT_GROUP_SIZE);
+	memcpy(&game->objects.sprite_ids, &screenshot->objects.sprite_ids, sizeof(uint32_t) * OBJECT_GROUP_SIZE);
+	memcpy(&game->objects.object_types, &screenshot->objects.object_types, sizeof(uint32_t) * OBJECT_GROUP_SIZE);
+	memcpy(&game->objects.object_groups, &screenshot->objects.object_groups, sizeof(uint32_t) * OBJECT_GROUP_SIZE);
+	memcpy(&game->objects.active, &screenshot->objects.active, sizeof(bool) * OBJECT_GROUP_SIZE);
+	memcpy(&game->objects.animation_timers, &screenshot->objects.animation_timers, sizeof(float) * OBJECT_GROUP_SIZE);
+	game->camera = screenshot->camera;
+	game->objects.count = screenshot->objects.count;
+	game->objects.space = screenshot->objects.space;
+	game->current_screen = screenshot->current_screen;
+	game->current_animation = screenshot->current_animation;
+	game->triggered_animation = screenshot->triggered_animation;
+	fseek(game->objects_file, screenshot->objects_file_pos, SEEK_SET);
+	game->player_movement = screenshot->player_movement;
+}
+
 void setup_game(Game* game) {
 	Window window = {};
 	window_init(&window);

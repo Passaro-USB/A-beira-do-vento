@@ -50,6 +50,18 @@ typedef struct Game {
 	Save save;
 } Game;
 
+typedef struct GameScreenshot {
+	uint64_t objects_file_pos;
+	GameObjects objects;
+	uint32_t current_screen;
+	uint32_t current_animation;
+	uint32_t triggered_animation;
+	Movement player_movement;
+	Camera camera;
+} GameScreenshot;
+
+void take_screenshot(GameScreenshot* screenshot, Game* game);
+void load_screenshot(Game* game, GameScreenshot* screenshot);
 void setup_game(Game* game); 
 void update_game(Game* game);
 
