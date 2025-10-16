@@ -11,7 +11,6 @@ Save read_save_state(char* savefile) {
 	Save save = {0};
 	FILE* file = fopen(savefile, "r");
 	if (file == NULL) {
-		printf("wah wah!!!");
 		fclose(file);
 		return save;
 	} else {
