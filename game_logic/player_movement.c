@@ -32,7 +32,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			movement->horizontal = RUN_LEFT;
 		} 
 
-		if (input.key_s) {
+		if (fabs(player.xvel) > 0.2 && input.key_s) {
 			movement->horizontal = SLIDE_AND_PAINT;
 		}
 
