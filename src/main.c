@@ -1,4 +1,8 @@
+#define STB_IMAGE_IMPLEMENTATION
+
 #include "game.h"
+
+#include "texture_builder.h"
 
 int main(void) {
 	Game game = {0};

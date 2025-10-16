@@ -16,6 +16,8 @@ typedef struct Collision {
 	float y_distance;
 	float comparison_point_x;
 	float comparison_point_y;
+	uint32_t a_id;
+	uint32_t b_id;
 } Collision;
 
 typedef struct PhysicsObject {
@@ -34,8 +36,8 @@ typedef struct PhysicsObject {
 } PhysicsObject;
 
 void update_object_physics(PhysicsObject* object, Time time);
-Collision check_object_collision(Time time, PhysicsObject* a, Collider a_col,
-		PhysicsObject* b, Collider b_col);
+Collision check_object_collision(Time time, PhysicsObject* objects, Collider* colliders,
+		uint32_t a, uint32_t b);
 void fix_object_collision(Time time, PhysicsObject* o, Collider col, Collision collision);
 
 #endif
