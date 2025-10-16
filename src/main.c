@@ -27,7 +27,7 @@ int main(void) {
 	set_save_state(game.save, "save");
 	delete_texture(&game.atlas);
 	window_close(&game.window);
-	free_animations(game.animations, 2);
+	free_animations(game.animations, 8);
 	fclose(game.objects_file);
 	fclose(game.templates_file);
 	fclose(game.animations_file);

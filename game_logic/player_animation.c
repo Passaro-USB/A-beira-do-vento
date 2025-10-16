@@ -15,10 +15,10 @@ void update_player_animation(PlayerAnimation* animation, Time* time,
 		} else {
 			animation->triggered_animation = 1;
 		}
-	} else if (player_movement.horizontal == HORIZONTAL_ON_WALL_RIGHT) {
+	} else if (player_movement.horizontal == HORIZONTAL_ON_WALL_RIGHT || player_movement.horizontal == HORIZONTAL_HOLD_WALL_RIGHT) {
 		objects->transforms[id].xscale = -fabs(objects->transforms[id].xscale);
 		animation->triggered_animation = 7;
-	} else if (player_movement.horizontal == HORIZONTAL_ON_WALL_LEFT) {
+	} else if (player_movement.horizontal == HORIZONTAL_ON_WALL_LEFT || player_movement.horizontal == HORIZONTAL_HOLD_WALL_LEFT) {
 		objects->transforms[id].xscale = fabs(objects->transforms[id].xscale);
 		animation->triggered_animation = 7;
 	} else {

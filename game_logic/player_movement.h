@@ -9,6 +9,8 @@ typedef enum HorizontalMovement {
 	HORIZONTAL_NONE,
 	HORIZONTAL_ON_WALL_LEFT,
 	HORIZONTAL_ON_WALL_RIGHT,
+	HORIZONTAL_HOLD_WALL_LEFT,
+	HORIZONTAL_HOLD_WALL_RIGHT,
 	HORIZONTAL_AIR_NONE,
 	AIR_CONTROL_RIGHT,
 	AIR_CONTROL_LEFT,
@@ -41,6 +43,7 @@ typedef struct Movement {
 	uint32_t jump_cooldown;
 	uint32_t wall_jump_cooldown;
 	uint32_t flap_cooldown;
+	uint32_t wall_hold_timer;
 	bool can_flap;
 } Movement;
 

@@ -7,6 +7,7 @@ void init_movement_timers(Time* time, Movement* movement) {
 	movement->last_jump_input = create_timer(time, COUNT_UP, 10.0);
 	movement->jump_cooldown = create_timer(time, COUNT_DOWN, 0.5);
 	movement->wall_jump_cooldown = create_timer(time, COUNT_DOWN, 0.3);
+	movement->wall_hold_timer = create_timer(time, COUNT_UP, 0.6);
 }
 
 void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
@@ -16,6 +17,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 	movement->painting = false;
 
 	if (player.downward_collision) {
+		reset_timer(time, movement->wall_hold_timer);
 		movement->can_flap = true;
 		set_timer_max(time, movement->wall_jump_cooldown);
 		reset_timer(time, movement->cayote_timer);
@@ -47,7 +49,11 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 		}
 	} else if (player.left_collision) {
 		movement->can_flap = true;
-		movement->horizontal = HORIZONTAL_ON_WALL_LEFT;
+		if (read_timer(time, movement->wall_hold_timer) < 0.2) {
+			movement->horizontal = HORIZONTAL_HOLD_WALL_LEFT;
+		} else {
+			movement->horizontal = HORIZONTAL_ON_WALL_LEFT;
+		}
 		if ((input.key_space)
 				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
@@ -56,8 +62,11 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 		}
 	} else if (player.right_collision) {
 		movement->can_flap = true;
-		movement->horizontal = HORIZONTAL_ON_WALL_RIGHT;
-		//  || read_timer(time, timers.key_space_last_pressed) < 0.1
+		if (read_timer(time, movement->wall_hold_timer) < 0.2) {
+			movement->horizontal = HORIZONTAL_HOLD_WALL_RIGHT;
+		} else {
+			movement->horizontal = HORIZONTAL_ON_WALL_RIGHT;
+		}
 		if ((input.key_space)
 				&& read_timer(time, movement->wall_jump_cooldown) == 0.0) {
 			reset_timer(time, movement->wall_jump_cooldown);
@@ -65,6 +74,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			movement->horizontal = HORIZONTAL_AIR_NONE;
 		}
 	} else {
+		reset_timer(time, movement->wall_hold_timer);
 		reset_timer(time, timers.key_a_last_released);
 		reset_timer(time, timers.key_d_last_released);
 		if (input.key_space) {
@@ -109,12 +119,20 @@ void apply_movement(Time time, PhysicsObject* player, Movement movement) {
 		case HORIZONTAL_ON_WALL_LEFT:
 			player->xvel = 0.0;
 			player->yvel += -4.5 * time.delta * (player->yvel > 0.0? 1 : -1);
-			player->yacc = -1.0 * (JMPSPD * JMPSPD);
+			player->yacc = -3.333333 * (JMPSPD * JMPSPD);
 			break;
 		case HORIZONTAL_ON_WALL_RIGHT:
 			player->xvel = 0.0;
 			player->yvel += -4.5 * time.delta * (player->yvel > 0.0? 1 : -1);
-			player->yacc = -1.0 * (JMPSPD * JMPSPD);
+			player->yacc = -3.333333 * (JMPSPD * JMPSPD);
+			break;
+		case HORIZONTAL_HOLD_WALL_LEFT:
+			player->xvel = 0.0;
+			player->yvel = -0.1;
+			break;
+		case HORIZONTAL_HOLD_WALL_RIGHT:
+			player->xvel = 0.0;
+			player->yvel = -0.1;
 			break;
 		case HORIZONTAL_AIR_NONE:
 			player->xacc = -1.2 * (player->xvel > 0.0? 1 : -1);
