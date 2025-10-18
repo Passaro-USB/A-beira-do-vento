@@ -11,6 +11,8 @@ void take_screenshot(GameScreenshot* screenshot, Game* game) {
 	memcpy(&screenshot->objects.active, &game->objects.active, sizeof(bool) * OBJECT_GROUP_SIZE);
 	memcpy(&screenshot->objects.animation_timers, &game->objects.animation_timers, sizeof(float) * OBJECT_GROUP_SIZE);
 	screenshot->camera = game->camera;
+	screenshot->objects.count = game->objects.count;
+	screenshot->objects.space = game->objects.space;
 	screenshot->current_screen = game->current_screen;
 	screenshot->current_animation = game->current_animation;
 	screenshot->triggered_animation = game->triggered_animation;
@@ -35,8 +37,12 @@ void load_screenshot(Game* game, GameScreenshot* screenshot) {
 	game->current_screen = screenshot->current_screen;
 	game->current_animation = screenshot->current_animation;
 	game->triggered_animation = screenshot->triggered_animation;
-	fseek(game->objects_file, screenshot->objects_file_pos, SEEK_SET);
 	game->player_movement = screenshot->player_movement;
+	game->objects.physic_objects[0].xacc = 0;
+	game->objects.physic_objects[0].yacc = 0;
+	game->objects.physic_objects[0].xvel = 0;
+	game->objects.physic_objects[0].yvel = 0;
+	fseek(game->objects_file, screenshot->objects_file_pos, SEEK_SET);
 }
 
 void setup_game(Game* game) {
@@ -67,7 +73,7 @@ void setup_game(Game* game) {
 		printf("Could not find sounds file\n");
 	}
 
-	RenderableTexture atlas = {.tiles_per_row = 4, .tile_width = 0.25, .tile_height = 0.20};
+	RenderableTexture atlas = {.tiles_per_row = 4, .tile_width = 0.25, .tile_height = 1.0 / 6.0};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
 			"atlas.png");
@@ -152,11 +158,40 @@ void update_game(Game* game) {
 						i, j);
 				if (game->col.colliding) {
 					fix_object_collision(game->time, &game->objects.physic_objects[i], game->objects.object_colliders[i], game->col);
+					if (game->objects.object_types[game->col.a_id] == 0) {
+						if (game->objects.object_types[game->col.b_id] == 3 ||
+								game->objects.object_types[game->col.b_id] == 4 ||
+								game->objects.object_types[game->col.b_id] == 5 ||
+								game->objects.object_types[game->col.b_id] == 6) {
+							load_screenshot(game, &game->screenshot);
+						} else if (game->objects.object_types[game->col.b_id] == 7 &&
+								game->objects.physic_objects[game->col.b_id].xpos > game->last_savepoints_x) {
+							game->last_savepoints_x = game->objects.physic_objects[game->col.b_id].xpos;
+							game->save.player_x = game->objects.physic_objects[game->col.a_id].xpos;
+							game->save.player_y = game->objects.physic_objects[game->col.a_id].ypos;
+							game->objects.active[game->col.b_id] = false;
+							game->objects.transforms[game->col.b_id].xscale = 0;
+							game->objects.transforms[game->col.b_id].yscale = 0;
+							set_save_state(game->save, "save");
+							take_screenshot(&game->screenshot, game);
+						} else if (game->objects.object_types[game->col.b_id] == 8 &&
+								game->objects.physic_objects[game->col.a_id].downward_collision &&
+								!(game->objects.physic_objects[game->col.a_id].left_collision ||
+									game->objects.physic_objects[game->col.a_id].right_collision)) {
+							game->objects.physic_objects[game->col.a_id].yvel = 1.8 * 1.35;
+						}
+
+					} 	
 				}
 			}
 			game->objects.transforms[i].xpos = game->objects.physic_objects[i].xpos;
 			game->objects.transforms[i].ypos = game->objects.physic_objects[i].ypos;
+			game->objects.physic_objects[i].facing_left =
+				game->objects.transforms[i].xscale < 0.0;
 		}
+	}
+	if (game->objects.physic_objects[0].ypos < -90.0 * 0.075) {
+		load_screenshot(game, &game->screenshot);
 	}
 	read_current_movement(&game->player_movement, &game->time, game->objects.physic_objects[0], game->input, game->input_timers);
 	update_player_animation(&game->animation, &game->time, &game->objects, 0, game->player_movement);

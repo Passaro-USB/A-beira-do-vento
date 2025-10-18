@@ -50,11 +50,19 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 					objects->transforms[id].yscale = data[5] * GRID_SIZE;
 					objects->physic_objects[id].xpos = data[2] * GRID_SIZE;
 					objects->physic_objects[id].ypos = data[3] * GRID_SIZE;
-					objects->object_colliders[id].xsize = data[4] * GRID_SIZE;
-					objects->object_colliders[id].ysize = data[5] * GRID_SIZE;
+					objects->object_colliders[id].xoffset = data[4] 
+						* templates->object_colliders[data[0]].xoffset * GRID_SIZE;
+					objects->object_colliders[id].yoffset = data[5] 
+						* templates->object_colliders[data[0]].yoffset * GRID_SIZE;
+					objects->object_colliders[id].xsize = data[4] *
+						templates->object_colliders[data[0]].xsize * GRID_SIZE;
+					objects->object_colliders[id].ysize = data[5] *
+						templates->object_colliders[data[0]].ysize * GRID_SIZE;
 					objects->sprite_ids[id] = templates->sprite_ids[data[0]];
 					objects->physic_objects[id].fixed =
 						templates->physic_objects[data[0]].fixed;
+					objects->physic_objects[id].collidable =
+						templates->physic_objects[data[0]].collidable;
 					id ++;
 					objects->count ++;
 					memset(data, 0, 6 * sizeof(uint32_t));
@@ -72,7 +80,7 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 
 void load_templates(FILE* file, GameObjects* templates) {
 	char c;
-	uint32_t data[3] = {0}; // id, sprite, fixed
+	uint32_t data[8] = {0}; // id, sprite, fixed, collidable, collider_rel_x, collider_rel_y, collider_rel_w, collider_rel_h
 	uint32_t index = 0;
 	bool in_comment = false;
 	while (c != EOF) {
@@ -104,8 +112,16 @@ void load_templates(FILE* file, GameObjects* templates) {
 					templates->object_types[data[0]] = data[0];
 					templates->sprite_ids[data[0]] = data[1];
 					templates->physic_objects[data[0]].fixed = data[2];
+					templates->physic_objects[data[0]].collidable = data[3];
+					templates->object_colliders[data[0]].xoffset = data[4] / 100.0;
+					templates->object_colliders[data[0]].xoffset = data[5] / 100.0;
+					templates->object_colliders[data[0]].xsize = data[6] / 100.0;
+					templates->object_colliders[data[0]].ysize = data[7] / 100.0;
+					if (data[0] == 7) {
+						printf("savevpoint collidable is: %i\n", data[3]);
+					}
 					templates->count ++;
-					memset(data, 0, 3 * sizeof(uint32_t));
+					memset(data, 0, 8 * sizeof(uint32_t));
 					index = 0;
 					break;
 				default:

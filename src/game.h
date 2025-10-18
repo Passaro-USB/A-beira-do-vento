@@ -24,6 +24,16 @@
 #define MAX_OBJECTS_PER_SCREEN 8
 #define SCREEN_SIZE (40 * GRID_SIZE)
 
+typedef struct GameScreenshot {
+	uint64_t objects_file_pos;
+	GameObjects objects;
+	uint32_t current_screen;
+	uint32_t current_animation;
+	uint32_t triggered_animation;
+	Movement player_movement;
+	Camera camera;
+} GameScreenshot;
+
 typedef struct Game {
 	Time time;
 	Window window;
@@ -48,17 +58,9 @@ typedef struct Game {
 	uint32_t current_animation;
 	uint32_t triggered_animation;
 	Save save;
+	GameScreenshot screenshot;
+	float last_savepoints_x;
 } Game;
-
-typedef struct GameScreenshot {
-	uint64_t objects_file_pos;
-	GameObjects objects;
-	uint32_t current_screen;
-	uint32_t current_animation;
-	uint32_t triggered_animation;
-	Movement player_movement;
-	Camera camera;
-} GameScreenshot;
 
 void take_screenshot(GameScreenshot* screenshot, Game* game);
 void load_screenshot(Game* game, GameScreenshot* screenshot);

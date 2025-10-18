@@ -8,6 +8,8 @@
 typedef struct Collider {
 	float xsize;
 	float ysize;
+	float xoffset;
+	float yoffset;
 } Collider;
 
 typedef struct Collision {
@@ -18,10 +20,13 @@ typedef struct Collision {
 	float comparison_point_y;
 	uint32_t a_id;
 	uint32_t b_id;
+	bool either_not_collidable;
 } Collision;
 
 typedef struct PhysicsObject {
 	bool fixed;
+	bool collidable;
+	bool facing_left;
 	float xpos;
 	float ypos;
 	float xvel;

@@ -1,5 +1,11 @@
-# type/sprite/fixed? #
-0, 12, 0; # player #
-1, 0, 1; # ground #
-2, 1, 1; # wall #
+# type/sprite/fixed?/collidable?/collider_rel_x/collider_rel_y/collider_rel_w/collider_rel_h #
+0, 12, 0, 1, 0, 0, 100, 100; # player #
+1, 0, 1, 1, 0, 0, 100, 100; # ground #
+2, 1, 1, 1, 0, 0, 100, 100; # wall #
+3, 17, 1, 1, 0, 0, 80, 50; # upwards spike#
+4, 18, 1, 1, 0, 0, 50, 80; # right facing spike#
+5, 19, 1, 1, 0, 0, 50, 80; # left facing spike#
+6, 20, 1, 1, 0, 0, 80, 50; # downwards spike#
+7, 21, 1, 0, 0, 0, 100, 100; # savepoint #
+8, 22, 1, 1, 0, 0, 56, 10; # spring #
 .
