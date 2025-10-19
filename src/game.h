@@ -44,12 +44,18 @@ typedef struct Game {
 	FILE* templates_file;
 	FILE* background_objects_file;
 	FILE* background_templates_file;
+	FILE* menu_objects_file;
+	FILE* menu_templates_file;
 	FILE* animations_file;
 	FILE* sounds_file;
+	RenderableTexture atlas;
 	RenderableTexture background_atlas;
+	RenderableTexture menu_atlas;
 	InterfaceObjects background_templates;
 	InterfaceObjects background_object_layers[6];
-	RenderableTexture atlas;
+	InterfaceObjects menu_templates;
+	InterfaceObjects main_menu_objects;
+	InterfaceObjects pause_menu_objects;
 	TextureRenderUniforms uniforms;
 	PlayerInput input;
 	PlayerInputTimers input_timers;
@@ -65,6 +71,8 @@ typedef struct Game {
 	Save save;
 	GameScreenshot screenshot;
 	float last_savepoints_x;
+	bool on_main_menu;
+	bool on_pause_menu;
 } Game;
 
 void take_screenshot(GameScreenshot* screenshot, Game* game);

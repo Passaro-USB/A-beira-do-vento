@@ -36,6 +36,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 
 		if (fabs(player.xvel) > 0.2 && input.key_s) {
 			movement->horizontal = SLIDE_AND_PAINT;
+			movement->painting = true;
 		}
 
 		if ((input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)
@@ -83,6 +84,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 				&& read_timer(time, timers.key_space_last_released) < 0.05) {
 				if (input.key_s) {
 					movement->vertical = JUMP_AND_PAINT;
+					movement->painting = true;
 				} else {
 					movement->vertical = JUMP;
 				}
@@ -96,6 +98,7 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 			}
 		} else if (input.key_s) {
 			movement->vertical = FAST_FALL_AND_PAINT;
+			movement->painting = true;
 		}
 
 		if (!input.key_a && input.key_d) {

@@ -73,6 +73,16 @@ void setup_game(Game* game) {
 		printf("Could not find background templates file\n");
 	}
 
+	FILE* menu_objects_file = fopen("menu_objects", "r");
+	if (menu_objects_file == NULL) {
+		printf("Could not find menu objects file\n");
+	}
+
+	FILE* menu_templates_file = fopen("menu_templates", "r");
+	if (menu_templates_file == NULL) {
+		printf("Could not find menu templates file\n");
+	}
+
 	FILE* animations_file = fopen("animations", "r");
 	if (animations_file == NULL) {
 		printf("Could not find animations file\n");
@@ -85,11 +95,14 @@ void setup_game(Game* game) {
 
 	RenderableTexture atlas = {.tiles_per_row = 4, .tile_width = 0.25, .tile_height = 1.0 / 8.0};
 	RenderableTexture background_atlas = {.tiles_per_row = 6, .tile_width = 1.0 / 6.0, .tile_height = 1.0 / 10.0};
+	RenderableTexture menu_atlas = {.tiles_per_row = 1, .tile_width = 1.0, .tile_height = 1.0 / 6.0};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
 			"atlas.png");
 	build_texture_from_file(&window, &background_atlas, &uniforms,
 			"background_atlas.png");
+	build_texture_from_file(&window, &menu_atlas, &uniforms,
+			"menu_atlas.png");
 	glUseProgram(window.render.shader_program);
 	glUniform1f(uniforms.height_to_width_ratio, 600.0 / 800.0);
 	glUniform2f(uniforms.camera_pos, 0.0, 0.0);
@@ -101,6 +114,10 @@ void setup_game(Game* game) {
 	background_atlas.vbo = atlas.vbo;
 	background_atlas.ebo = atlas.ebo;
 	background_atlas.index_count = atlas.index_count;
+	menu_atlas.vao = atlas.vao;
+	menu_atlas.vbo = atlas.vbo;
+	menu_atlas.ebo = atlas.ebo;
+	menu_atlas.index_count = atlas.index_count;
 
 	PlayerInputTimers input_timers = create_input_timers(&game->time);
 	Movement player_movement = {0};
@@ -125,6 +142,9 @@ void setup_game(Game* game) {
 	load_objects(objects_file, &game->templates, &game->objects, 0);
 	load_interface_templates(background_templates_file, &game->background_templates);
 	load_interface_objects(background_objects_file, &game->background_templates, game->background_object_layers, 0);
+	load_interface_templates(menu_templates_file, &game->menu_templates);
+	load_interface_objects(menu_objects_file, &game->menu_templates, &game->main_menu_objects, 0);
+	load_interface_objects(menu_objects_file, &game->menu_templates, &game->pause_menu_objects, 0);
 	game->objects.transforms[0].xscale *= 32.0 / 22.0;
 	game->objects.transforms[0].yscale *= 32.0 / 22.0;
 	printf("%f, %f\n", current_save.player_x, current_save.player_y);
@@ -140,6 +160,7 @@ void setup_game(Game* game) {
 	game->templates_file = templates_file;
 	game->animations_file = animations_file;
 	game->sounds_file = sounds_file;
+	game->menu_atlas = menu_atlas;
 	game->background_atlas = background_atlas;
 	game->atlas = atlas;
 	game->uniforms = uniforms;
