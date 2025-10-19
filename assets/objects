@@ -8,11 +8,14 @@
 1, 0, 0, 50, 40, 15;
 4, 0, -28, 0, 2, 2;
 # puzzle
-2, 0, 10, -30, 6, 5;
-2, 0, 10, 10, 6, 2;
-1, 0, 20, 14, 2, 8;
-2, 0, 40, 10, 3, 2;
-2, 0, 60, -15, 3, 2;
+2, 0, 10, 10, 3, 2;
+# 1, 0, 20, 14, 2, 8;
+2, 0, 46, 10, 3, 2;
+2, 0, 97, 10, 3, 2;
+2, 0, 173, 10, 3, 2;
+# Small gap -> 30 grid cells large
+# Medium gap -> 45 grid cells large
+# Medium gap -> 70 grid cells large
 # NOTE: small gaps feel very unresponsive in both axis
 .
 # Second screen #

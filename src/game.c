@@ -73,7 +73,7 @@ void setup_game(Game* game) {
 		printf("Could not find sounds file\n");
 	}
 
-	RenderableTexture atlas = {.tiles_per_row = 4, .tile_width = 0.25, .tile_height = 1.0 / 6.0};
+	RenderableTexture atlas = {.tiles_per_row = 4, .tile_width = 0.25, .tile_height = 1.0 / 8.0};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
 			"atlas.png");
@@ -90,7 +90,7 @@ void setup_game(Game* game) {
 	init_movement_timers(&game->time, &player_movement);
 	Collision col;
 	Camera camera = {
-		.offset_x = 0.0,
+		.offset_x = 0.2,
 		.offset_y = -0.1,
 		.x = 0,
 		.y = 0,
@@ -131,7 +131,7 @@ void setup_game(Game* game) {
 
 void update_game(Game* game) {
 	if (game->current_screen <= 1 
-			|| (game->objects.physic_objects[0].xpos - SCREEN_SIZE * 0.50 > (game->current_screen - 1) * SCREEN_SIZE && game->current_screen < 10)) {
+			|| (game->objects.physic_objects[0].xpos - SCREEN_SIZE * 0.20 > (game->current_screen - 1) * SCREEN_SIZE && game->current_screen < 10)) {
 		game->current_screen++;
 		load_objects(game->objects_file, &game->templates, &game->objects, SCREEN_SPACE_BEGIN +
 				(game->current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
@@ -190,7 +190,7 @@ void update_game(Game* game) {
 				game->objects.transforms[i].xscale < 0.0;
 		}
 	}
-	if (game->objects.physic_objects[0].ypos < -90.0 * 0.075) {
+	if (game->objects.physic_objects[0].ypos < -50.0 * 0.075) {
 		load_screenshot(game, &game->screenshot);
 	}
 	read_current_movement(&game->player_movement, &game->time, game->objects.physic_objects[0], game->input, game->input_timers);
