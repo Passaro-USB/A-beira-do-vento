@@ -14,19 +14,39 @@ int main(void) {
 		glClear(GL_COLOR_BUFFER_BIT);
 		window_update_viewport_size(&game.window, game.uniforms);
 		update_game(&game);
+		for (int i=0; i < 5; i ++) {
+			render_update_texture_instances(&game.window.render,
+					game.background_atlas, game.uniforms,
+					game.background_object_layers[i].sprite_ids,
+					game.background_object_layers[i].transforms,
+					game.background_object_layers[i].paralax_constant,
+					game.background_object_layers[i].space);
+			render_update(game.window.render);
+		}
 		render_update_texture_instances(&game.window.render,
 				game.atlas, game.uniforms,
 				game.objects.sprite_ids, game.objects.transforms, game.objects.paralax_constant, game.objects.space);
+		render_update(game.window.render);
+		render_update_texture_instances(&game.window.render,
+				game.background_atlas, game.uniforms,
+				game.background_object_layers[5].sprite_ids,
+				game.background_object_layers[5].transforms,
+				game.background_object_layers[5].paralax_constant,
+				game.background_object_layers[5].space);
+		render_update(game.window.render);
 		update_timers(&game.time);
 		render_update(game.window.render);
 		glfwSwapBuffers(game.window.window);
 		glfwPollEvents();
 	}
 	delete_texture(&game.atlas);
+	delete_texture(&game.background_atlas);
 	window_close(&game.window);
 	free_animations(game.animations, 8);
 	fclose(game.objects_file);
 	fclose(game.templates_file);
+	fclose(game.background_objects_file);
+	fclose(game.background_templates_file);
 	fclose(game.animations_file);
 	fclose(game.sounds_file);
 	return 0;

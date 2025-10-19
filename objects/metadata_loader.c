@@ -120,9 +120,6 @@ void load_templates(FILE* file, GameObjects* templates) {
 					templates->object_colliders[data[0]].xsize = data[6] / 100.0;
 					templates->object_colliders[data[0]].ysize = data[7] / 100.0;
 					templates->paralax_constant[data[0]] = data[8] / 10.0;
-					if (data[0] == 7) {
-						printf("savevpoint collidable is: %i\n", data[3]);
-					}
 					templates->count ++;
 					memset(data, 0, 9 * sizeof(uint32_t));
 					index = 0;
@@ -133,6 +130,117 @@ void load_templates(FILE* file, GameObjects* templates) {
 		}
 	} 
 }
+
+void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceObjects* layers, uint32_t offset) {
+	char c;
+	int32_t data[6] = {0}; // type group x y w h
+	uint32_t index = 0;
+	uint32_t id[6] = {offset};
+	bool in_comment = false;
+	bool negative = false;
+	while (c != EOF) {
+		fread(&c, sizeof(char), 1, file);
+
+		if (c == '#') {
+			in_comment = true;
+			continue;
+		} else if (c == '\n') {
+			in_comment = false;
+			continue;
+		} else if (in_comment) {
+			continue;
+		}
+
+		if (c == '.') {
+			break;
+		}
+
+		if (c == '-') {
+			negative = true;
+		}
+
+		if (isdigit(c)) {
+			data[index] *= 10;
+			data[index] += c - '0';
+		} else {
+			switch (c) {
+				case ',':
+					if (negative) {
+						data[index] = - data[index];
+					}
+					index ++;
+					negative = false;
+					break;
+				case ';':
+					layers[data[1]].object_types[id[data[1]]] = data[0];
+					layers[data[1]].object_groups[id[data[1]]] = data[1];
+					layers[data[1]].transforms[id[data[1]]].xpos = data[2] * GRID_SIZE;
+					layers[data[1]].transforms[id[data[1]]].ypos = data[3]  * GRID_SIZE;
+					layers[data[1]].transforms[id[data[1]]].xscale = data[4] * GRID_SIZE;
+					layers[data[1]].transforms[id[data[1]]].yscale = data[5] * GRID_SIZE;
+					layers[data[1]].sprite_ids[id[data[1]]] = templates->sprite_ids[data[0]];
+					layers[data[1]].paralax_constant[id[data[1]]] = 
+						templates->paralax_constant[data[0]];
+					id[data[1]] ++;
+					if (id[data[1]] > layers[data[1]].space) {
+						layers[data[1]].space = id[data[1]];
+					}
+					layers[data[1]].count ++;
+					memset(data, 0, 6 * sizeof(uint32_t));
+					index = 0;
+					break;
+				default:
+					break;
+			}
+		}
+	} 
+}
+
+void load_interface_templates(FILE* file, InterfaceObjects* templates) {
+	char c;
+	uint32_t data[3] = {0}; // id, sprite, paralax_constant
+	uint32_t index = 0;
+	bool in_comment = false;
+	while (c != EOF) {
+		fread(&c, sizeof(char), 1, file);
+
+		if (c == '#') {
+			in_comment = true;
+			continue;
+		} else if (c == '\n') {
+			in_comment = false;
+			continue;
+		} else if (in_comment) {
+			continue;
+		}
+
+		if (c == '.') {
+			break;
+		}
+
+		if (isdigit(c)) {
+			data[index] *= 10;
+			data[index] += c - '0';
+		} else {
+			switch (c) {
+				case ',':
+					index ++;
+					break;
+				case ';':
+					templates->object_types[data[0]] = data[0];
+					templates->sprite_ids[data[0]] = data[1];
+					templates->paralax_constant[data[0]] = data[2] / 10.0;
+					templates->count ++;
+					memset(data, 0, 3 * sizeof(uint32_t));
+					index = 0;
+					break;
+				default:
+					break;
+			}
+		}
+	} 
+}
+
 
 void load_animations(FILE* file, Animation* animation) {
 	char c;

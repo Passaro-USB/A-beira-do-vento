@@ -15,6 +15,8 @@
 
 void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint32_t offset);
 void load_templates(FILE* file, GameObjects* templates);
+void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceObjects* layers, uint32_t offset);
+void load_interface_templates(FILE* file, InterfaceObjects* templates);
 void load_animations(FILE* file, Animation* animations);
 void free_animations(Animation* animations, size_t count);
 void load_sounds(FILE* file, Sound* sounds);

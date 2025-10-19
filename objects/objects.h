@@ -5,10 +5,14 @@
 #include "physics.h"
 
 #define OBJECT_GROUP_SIZE 32
+#define INTERFACE_OBJECT_GROUP_SIZE 8
 
 typedef struct InterfaceObjects {
-	Transform transforms[OBJECT_GROUP_SIZE];
-	Transform sprite_slice[OBJECT_GROUP_SIZE];
+	uint32_t object_types[INTERFACE_OBJECT_GROUP_SIZE];
+	uint32_t object_groups[INTERFACE_OBJECT_GROUP_SIZE];
+	Transform transforms[INTERFACE_OBJECT_GROUP_SIZE];
+	uint32_t sprite_ids[INTERFACE_OBJECT_GROUP_SIZE];
+	float paralax_constant[INTERFACE_OBJECT_GROUP_SIZE];
 	size_t count;
 	size_t space;
 } InterfaceObjects;

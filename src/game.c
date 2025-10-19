@@ -63,6 +63,16 @@ void setup_game(Game* game) {
 		printf("Could not find templates file\n");
 	}
 
+	FILE* background_objects_file = fopen("background_objects", "r");
+	if (background_objects_file == NULL) {
+		printf("Could not find background objects file\n");
+	}
+
+	FILE* background_templates_file = fopen("background_templates", "r");
+	if (background_templates_file == NULL) {
+		printf("Could not find background templates file\n");
+	}
+
 	FILE* animations_file = fopen("animations", "r");
 	if (animations_file == NULL) {
 		printf("Could not find animations file\n");
@@ -74,9 +84,12 @@ void setup_game(Game* game) {
 	}
 
 	RenderableTexture atlas = {.tiles_per_row = 4, .tile_width = 0.25, .tile_height = 1.0 / 8.0};
+	RenderableTexture background_atlas = {.tiles_per_row = 6, .tile_width = 1.0 / 6.0, .tile_height = 1.0 / 10.0};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
 			"atlas.png");
+	build_texture_from_file(&window, &background_atlas, &uniforms,
+			"background_atlas.png");
 	glUseProgram(window.render.shader_program);
 	glUniform1f(uniforms.height_to_width_ratio, 600.0 / 800.0);
 	glUniform2f(uniforms.camera_pos, 0.0, 0.0);
@@ -84,6 +97,10 @@ void setup_game(Game* game) {
 
 	make_square_shape_array(&atlas.index_count,
 			&atlas.vao, &atlas.vbo, &atlas.ebo);
+	background_atlas.vao = atlas.vao;
+	background_atlas.vbo = atlas.vbo;
+	background_atlas.ebo = atlas.ebo;
+	background_atlas.index_count = atlas.index_count;
 
 	PlayerInputTimers input_timers = create_input_timers(&game->time);
 	Movement player_movement = {0};
@@ -106,6 +123,8 @@ void setup_game(Game* game) {
 	load_sounds(sounds_file, &game->sounds);
 	load_templates(templates_file, &game->templates);
 	load_objects(objects_file, &game->templates, &game->objects, 0);
+	load_interface_templates(background_templates_file, &game->background_templates);
+	load_interface_objects(background_objects_file, &game->background_templates, game->background_object_layers, 0);
 	game->objects.transforms[0].xscale *= 32.0 / 22.0;
 	game->objects.transforms[0].yscale *= 32.0 / 22.0;
 	printf("%f, %f\n", current_save.player_x, current_save.player_y);
@@ -117,9 +136,11 @@ void setup_game(Game* game) {
 	game->window = window;
 	game->current_save = current_save;
 	game->objects_file = objects_file;
+	game->background_objects_file = background_objects_file;
 	game->templates_file = templates_file;
 	game->animations_file = animations_file;
 	game->sounds_file = sounds_file;
+	game->background_atlas = background_atlas;
 	game->atlas = atlas;
 	game->uniforms = uniforms;
 	game->input_timers = input_timers;
@@ -180,7 +201,6 @@ void update_game(Game* game) {
 									game->objects.physic_objects[game->col.a_id].right_collision)) {
 							game->objects.physic_objects[game->col.a_id].yvel = 1.8 * 1.35;
 						} else if (game->objects.object_types[game->col.b_id] == 9) {
-							printf("Trigger group %i triggered\n", game->objects.object_groups[game->col.b_id]);
 						}
 
 					} 	

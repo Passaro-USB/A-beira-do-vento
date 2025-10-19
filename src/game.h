@@ -42,8 +42,13 @@ typedef struct Game {
 	GameObjects objects;
 	FILE* objects_file;
 	FILE* templates_file;
+	FILE* background_objects_file;
+	FILE* background_templates_file;
 	FILE* animations_file;
 	FILE* sounds_file;
+	RenderableTexture background_atlas;
+	InterfaceObjects background_templates;
+	InterfaceObjects background_object_layers[6];
 	RenderableTexture atlas;
 	TextureRenderUniforms uniforms;
 	PlayerInput input;
