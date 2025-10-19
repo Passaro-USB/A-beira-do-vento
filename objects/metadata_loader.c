@@ -63,6 +63,8 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 						templates->physic_objects[data[0]].fixed;
 					objects->physic_objects[id].collidable =
 						templates->physic_objects[data[0]].collidable;
+					objects->paralax_constant[id] = 
+						templates->paralax_constant[data[0]];
 					id ++;
 					objects->count ++;
 					memset(data, 0, 6 * sizeof(uint32_t));
@@ -80,7 +82,7 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 
 void load_templates(FILE* file, GameObjects* templates) {
 	char c;
-	uint32_t data[8] = {0}; // id, sprite, fixed, collidable, collider_rel_x, collider_rel_y, collider_rel_w, collider_rel_h
+	uint32_t data[9] = {0}; // id, sprite, fixed, collidable, collider_rel_x, collider_rel_y, collider_rel_w, collider_rel_h, paralax_constant
 	uint32_t index = 0;
 	bool in_comment = false;
 	while (c != EOF) {
@@ -117,11 +119,12 @@ void load_templates(FILE* file, GameObjects* templates) {
 					templates->object_colliders[data[0]].xoffset = data[5] / 100.0;
 					templates->object_colliders[data[0]].xsize = data[6] / 100.0;
 					templates->object_colliders[data[0]].ysize = data[7] / 100.0;
+					templates->paralax_constant[data[0]] = data[8] / 10.0;
 					if (data[0] == 7) {
 						printf("savevpoint collidable is: %i\n", data[3]);
 					}
 					templates->count ++;
-					memset(data, 0, 8 * sizeof(uint32_t));
+					memset(data, 0, 9 * sizeof(uint32_t));
 					index = 0;
 					break;
 				default:

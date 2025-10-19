@@ -22,6 +22,8 @@ void build_texture_from_file(Window* window, RenderableTexture* texture,
 					"height_to_width_ratio");
 	uniforms->camera_pos = glGetUniformLocation(window->render.shader_program,
 				"camera_pos");
+	uniforms->paralax_constants = glGetUniformLocation(window->render.shader_program,
+				"paralax_constants");
 }
 
 void delete_texture(RenderableTexture* texture) {

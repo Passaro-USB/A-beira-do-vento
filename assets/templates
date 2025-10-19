@@ -1,11 +1,12 @@
-# type/sprite/fixed?/collidable?/collider_rel_x/collider_rel_y/collider_rel_w/collider_rel_h #
-0, 12, 0, 1, 0, 0, 100, 100; # player #
-1, 0, 1, 1, 0, 0, 100, 100; # ground #
-2, 1, 1, 1, 0, 0, 100, 100; # wall #
-3, 17, 1, 1, 0, 0, 80, 50; # upwards spike#
-4, 18, 1, 1, 0, 0, 50, 80; # right facing spike#
-5, 19, 1, 1, 0, 0, 50, 80; # left facing spike#
-6, 20, 1, 1, 0, 0, 80, 50; # downwards spike#
-7, 21, 1, 0, 0, 0, 100, 100; # savepoint #
-8, 24, 1, 1, 0, 0, 56, 10; # spring #
+# type/sprite/fixed?/collidable?/collider_rel_x/collider_rel_y/collider_rel_w/collider_rel_h/paralax_constant #
+0, 12, 0, 1, 0, 0, 100, 100, 10; # player #
+1, 0, 1, 1, 0, 0, 100, 100, 10; # ground #
+2, 1, 1, 1, 0, 0, 100, 100, 10; # wall #
+3, 17, 1, 1, 0, 0, 80, 50, 10; # upwards spike#
+4, 18, 1, 1, 0, 0, 50, 80, 10; # right facing spike#
+5, 19, 1, 1, 0, 0, 50, 80, 10; # left facing spike#
+6, 20, 1, 1, 0, 0, 80, 50, 10; # downwards spike#
+7, 21, 1, 0, 0, 0, 100, 100, 10; # savepoint #
+8, 24, 1, 1, 0, 0, 56, 10, 10; # spring #
+9, 27, 1, 0, 0, 0, 100, 100, 10; # trigger #
 .

@@ -16,7 +16,7 @@ int main(void) {
 		update_game(&game);
 		render_update_texture_instances(&game.window.render,
 				game.atlas, game.uniforms,
-				game.objects.sprite_ids, game.objects.transforms, game.objects.space);
+				game.objects.sprite_ids, game.objects.transforms, game.objects.paralax_constant, game.objects.space);
 		update_timers(&game.time);
 		render_update(game.window.render);
 		glfwSwapBuffers(game.window.window);

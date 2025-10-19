@@ -6,12 +6,12 @@
 
 #define OBJECT_GROUP_SIZE 32
 
-typedef struct MenuObjects {
+typedef struct InterfaceObjects {
 	Transform transforms[OBJECT_GROUP_SIZE];
 	Transform sprite_slice[OBJECT_GROUP_SIZE];
 	size_t count;
 	size_t space;
-} MenuObjects;
+} InterfaceObjects;
 
 typedef struct GameObjects {
 	PhysicsObject physic_objects[OBJECT_GROUP_SIZE];
@@ -22,6 +22,7 @@ typedef struct GameObjects {
 	uint32_t object_types[OBJECT_GROUP_SIZE];
 	uint32_t object_groups[OBJECT_GROUP_SIZE];
 	bool active[OBJECT_GROUP_SIZE];
+	float paralax_constant[OBJECT_GROUP_SIZE];
 	float animation_timers[OBJECT_GROUP_SIZE];
 	size_t count;
 	size_t space;

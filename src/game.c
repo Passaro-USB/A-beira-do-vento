@@ -179,6 +179,8 @@ void update_game(Game* game) {
 								!(game->objects.physic_objects[game->col.a_id].left_collision ||
 									game->objects.physic_objects[game->col.a_id].right_collision)) {
 							game->objects.physic_objects[game->col.a_id].yvel = 1.8 * 1.35;
+						} else if (game->objects.object_types[game->col.b_id] == 9) {
+							printf("Trigger group %i triggered\n", game->objects.object_groups[game->col.b_id]);
 						}
 
 					} 	

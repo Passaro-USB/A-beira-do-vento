@@ -30,6 +30,7 @@ typedef struct TextureRenderUniforms {
 	GLuint tiles_per_row;
 	GLuint height_to_width_ratio;
 	GLuint camera_pos;
+	GLuint paralax_constants;
 } TextureRenderUniforms;
 
 typedef struct Render {
@@ -50,7 +51,7 @@ typedef struct Transform {
 
 void render_update_texture_instances(Render* render,
 	RenderableTexture atlas, TextureRenderUniforms uniforms,
-	GLuint* ids, Transform* transforms, size_t count);
+	GLuint* ids, Transform* transforms, float* paralax_constants, size_t count);
 void render_update(Render render);
 
 #endif 
