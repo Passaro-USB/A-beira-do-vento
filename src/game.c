@@ -173,17 +173,13 @@ void setup_game(Game* game) {
 }
 
 void update_game(Game* game) {
-	if (game->current_screen <= 1 
-			|| (game->objects.physic_objects[0].xpos - SCREEN_SIZE * 0.20 > (game->current_screen - 1) * SCREEN_SIZE
-				&& game->current_screen < 16)) {
+	if (should_autoload_visual(game->camera, game->current_screen, 1.0, 16)) {
 		game->current_screen++;
 		load_objects(game->objects_file, &game->templates, &game->objects, SCREEN_SPACE_BEGIN +
 				(game->current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
 	}
 	
-	if (game->current_interface_screen <= 1 
-			|| (game->objects.physic_objects[0].xpos - SCREEN_SIZE * 0.20 > (game->current_interface_screen - 1) * SCREEN_SIZE * 100
-				&& game->current_interface_screen < 2)) {
+	if (should_autoload_visual(game->camera, game->current_interface_screen, 100.0, 2)) {
 		game->current_interface_screen++;
 		load_interface_objects(game->background_objects_file,
 				&game->background_templates,

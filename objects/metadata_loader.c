@@ -1,5 +1,10 @@
 #include "metadata_loader.h"
 
+bool should_autoload_visual(Camera camera, uint32_t screen, float paralax, uint32_t max) {
+	return screen <= 1 || (camera.x + 2.0 > 2.0 + (screen - 1) * 1.0 * paralax
+				&& screen < max);
+}
+
 void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint32_t offset) {
 	char c;
 	int32_t data[6] = {0}; // type group x y w h

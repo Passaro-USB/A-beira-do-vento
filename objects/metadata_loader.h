@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "render.h"
+#include "camera.h"
 #include "physics.h"
 #include "objects.h"
 #include "animation.h"
@@ -13,6 +14,7 @@
 
 #define GRID_SIZE 0.025
 
+bool should_autoload_visual(Camera camera, uint32_t screen, float paralax, uint32_t max);
 void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint32_t offset);
 void load_templates(FILE* file, GameObjects* templates);
 void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceObjects* layers, uint32_t offset);
