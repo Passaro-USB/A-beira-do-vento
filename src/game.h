@@ -28,6 +28,7 @@ typedef struct GameScreenshot {
 	uint64_t objects_file_pos;
 	GameObjects objects;
 	uint32_t current_screen;
+	uint32_t current_interface_screen;
 	uint32_t current_animation;
 	uint32_t triggered_animation;
 	Movement player_movement;
@@ -66,6 +67,7 @@ typedef struct Game {
 	PlayerAnimation animation;
 	Sound sounds;
 	uint32_t current_screen;
+	uint32_t current_interface_screen;
 	uint32_t current_animation;
 	uint32_t triggered_animation;
 	Save save;

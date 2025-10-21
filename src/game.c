@@ -141,7 +141,7 @@ void setup_game(Game* game) {
 	load_templates(templates_file, &game->templates);
 	load_objects(objects_file, &game->templates, &game->objects, 0);
 	load_interface_templates(background_templates_file, &game->background_templates);
-	load_interface_objects(background_objects_file, &game->background_templates, game->background_object_layers, 0);
+	//load_interface_objects(background_objects_file, &game->background_templates, game->background_object_layers, 0);
 	load_interface_templates(menu_templates_file, &game->menu_templates);
 	load_interface_objects(menu_objects_file, &game->menu_templates, &game->main_menu_objects, 0);
 	load_interface_objects(menu_objects_file, &game->menu_templates, &game->pause_menu_objects, 0);
@@ -168,15 +168,27 @@ void setup_game(Game* game) {
 	game->player_movement = player_movement;
 	game->col = col;
 	game->current_screen = 0;
+	game->current_interface_screen = 0;
 	game->camera = camera;
 }
 
 void update_game(Game* game) {
 	if (game->current_screen <= 1 
-			|| (game->objects.physic_objects[0].xpos - SCREEN_SIZE * 0.20 > (game->current_screen - 1) * SCREEN_SIZE && game->current_screen < 10)) {
+			|| (game->objects.physic_objects[0].xpos - SCREEN_SIZE * 0.20 > (game->current_screen - 1) * SCREEN_SIZE
+				&& game->current_screen < 16)) {
 		game->current_screen++;
 		load_objects(game->objects_file, &game->templates, &game->objects, SCREEN_SPACE_BEGIN +
 				(game->current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
+	}
+	
+	if (game->current_interface_screen <= 1 
+			|| (game->objects.physic_objects[0].xpos - SCREEN_SIZE * 0.20 > (game->current_interface_screen - 1) * SCREEN_SIZE * 100
+				&& game->current_interface_screen < 2)) {
+		game->current_interface_screen++;
+		load_interface_objects(game->background_objects_file,
+				&game->background_templates,
+				game->background_object_layers,
+				(game->current_interface_screen % 2) * 8);
 	}
 	update_camera(&game->camera, game->objects.physic_objects[0], game->time);
 	glUseProgram(game->window.render.shader_program);

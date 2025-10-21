@@ -135,7 +135,8 @@ void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceOb
 	char c;
 	int32_t data[6] = {0}; // type group x y w h
 	uint32_t index = 0;
-	uint32_t id[6] = {offset};
+	uint32_t id[6] = {0};
+	for (int i =0; i < 6; i ++) {id[i] = offset;}
 	bool in_comment = false;
 	bool negative = false;
 	while (c != EOF) {
