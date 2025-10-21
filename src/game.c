@@ -230,8 +230,11 @@ void update_game(Game* game) {
 									game->objects.physic_objects[game->col.a_id].right_collision)) {
 							game->objects.physic_objects[game->col.a_id].yvel = 1.8 * 1.35;
 						} else if (game->objects.object_types[game->col.b_id] == 9) {
+							on_trigger_activation(&game->objects, game->col);
+						} else if (game->objects.object_types[game->col.b_id] == 10 &&
+								game->player_movement.painting) {
+							on_trigger_activation(&game->objects, game->col);
 						}
-
 					} 	
 				}
 			}

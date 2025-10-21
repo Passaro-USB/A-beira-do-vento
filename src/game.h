@@ -18,6 +18,7 @@
 #include "camera.h"
 #include "player_animation.h"
 #include "savefile.h"
+#include "prop_logic.h"
 
 #define SCREEN_SPACE_BEGIN 1
 #define MAX_SCREENS 4
