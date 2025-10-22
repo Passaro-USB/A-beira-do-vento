@@ -55,6 +55,10 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 					objects->transforms[id].yscale = data[5] * GRID_SIZE;
 					objects->physic_objects[id].xpos = data[2] * GRID_SIZE;
 					objects->physic_objects[id].ypos = data[3] * GRID_SIZE;
+					objects->physic_objects[id].xvel = 0.0;
+					objects->physic_objects[id].yvel = 0.0;
+					objects->physic_objects[id].xacc = 0.0;
+					objects->physic_objects[id].yacc = 0.0;
 					objects->object_colliders[id].xoffset = data[4] 
 						* templates->object_colliders[data[0]].xoffset * GRID_SIZE;
 					objects->object_colliders[id].yoffset = data[5] 
