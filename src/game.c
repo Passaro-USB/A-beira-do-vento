@@ -177,6 +177,11 @@ void update_game(Game* game) {
 		game->current_screen++;
 		load_objects(game->objects_file, &game->templates, &game->objects, SCREEN_SPACE_BEGIN +
 				(game->current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
+		for (int i = 0; i < game->objects.space; i ++) {
+			if (game->objects.object_groups[i] == 1) {
+				game->objects.physic_objects[i].xvel = 0.2;
+			}
+		}
 	}
 	
 	if (should_autoload_visual(game->camera, game->current_interface_screen, 100.0, 2)) {
@@ -201,6 +206,8 @@ void update_game(Game* game) {
 			game->objects.physic_objects[i].left_collision = false;
 			game->objects.physic_objects[i].right_collision = false;
 			update_object_physics(&game->objects.physic_objects[i], game->time);
+			game->objects.physic_objects[i].x_indirect_vel = 0;
+			game->objects.physic_objects[i].y_indirect_vel = 0;
 			for (size_t j = 0; j < game->objects.space; j ++) {
 				if (i == j) {continue;}
 				if (!game->objects.active[j]) {continue;}
@@ -208,6 +215,24 @@ void update_game(Game* game) {
 						i, j);
 				if (game->col.colliding) {
 					fix_object_collision(game->time, &game->objects.physic_objects[i], game->objects.object_colliders[i], game->col);
+					if (game->objects.physic_objects[game->col.a_id].left_collision 
+							&& game->objects.physic_objects[game->col.a_id].xvel <= 0.0) {
+						game->objects.physic_objects[game->col.a_id].y_indirect_vel +=
+							game->objects.physic_objects[game->col.b_id].yvel;
+					} else if (game->objects.physic_objects[game->col.a_id].right_collision 
+							&& game->objects.physic_objects[game->col.a_id].xvel >= 0.0) {
+						game->objects.physic_objects[game->col.a_id].y_indirect_vel +=
+							game->objects.physic_objects[game->col.b_id].yvel;
+					} 
+					if (game->objects.physic_objects[game->col.a_id].upward_collision 
+							&& game->objects.physic_objects[game->col.a_id].yvel >= 0.0) {
+						game->objects.physic_objects[game->col.a_id].x_indirect_vel +=
+							game->objects.physic_objects[game->col.b_id].xvel;
+					} else if (game->objects.physic_objects[game->col.a_id].downward_collision 
+							&& game->objects.physic_objects[game->col.a_id].yvel <= 0.0) {
+						game->objects.physic_objects[game->col.a_id].x_indirect_vel +=
+							game->objects.physic_objects[game->col.b_id].xvel;
+					}
 					if (game->objects.object_types[game->col.a_id] == 0) {
 						if (game->objects.object_types[game->col.b_id] == 3 ||
 								game->objects.object_types[game->col.b_id] == 4 ||
@@ -234,6 +259,7 @@ void update_game(Game* game) {
 						} else if (game->objects.object_types[game->col.b_id] == 10 &&
 								game->player_movement.painting) {
 							on_trigger_activation(&game->objects, game->col);
+							game->objects.active[game->col.b_id] = false;
 						}
 					} 	
 				}

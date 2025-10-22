@@ -3,8 +3,8 @@
 void update_object_physics(PhysicsObject* object, Time time) {
 	object->xvel += object->xacc * time.delta;
 	object->yvel += object->yacc * time.delta;
-	object->xpos += object->xvel * time.delta;
-	object->ypos += object->yvel * time.delta;
+	object->xpos += (object->xvel + object->x_indirect_vel) * time.delta;
+	object->ypos += (object->yvel + object->y_indirect_vel) * time.delta;
 }
 
 Collision check_object_collision(Time time, PhysicsObject* objects, Collider* colliders,

@@ -31,6 +31,8 @@ typedef struct PhysicsObject {
 	float ypos;
 	float xvel;
 	float yvel;
+	float x_indirect_vel;
+	float y_indirect_vel;
 	float xacc;
 	float yacc;
 	float bounce;
