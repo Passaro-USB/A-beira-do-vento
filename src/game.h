@@ -76,6 +76,7 @@ typedef struct Game {
 	float last_savepoints_x;
 	bool on_main_menu;
 	bool on_pause_menu;
+	size_t screens_max;
 } Game;
 
 void take_screenshot(GameScreenshot* screenshot, Game* game);

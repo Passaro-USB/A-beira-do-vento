@@ -1,7 +1,14 @@
 #include "metadata_loader.h"
 
+void offset_screens(FILE* file, uint32_t offset) {
+	char c;
+	for (uint32_t i = 0; i < offset; i += c == '.') {
+		fread(&c, sizeof(char), 1, file);
+	}
+}
+
 bool should_autoload_visual(Camera camera, uint32_t screen, float paralax, uint32_t max) {
-	return screen <= 1 || (camera.x + 2.0 > 2.0 + (screen - 1) * 1.0 * paralax
+	return screen <= 1 || (camera.x + 2.0 > 2.0 * (screen) * paralax
 				&& screen < max);
 }
 

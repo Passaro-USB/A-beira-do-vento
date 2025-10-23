@@ -6,6 +6,8 @@
 #include <stdint.h>
 
 typedef struct Save {
+	uint32_t screens_max;
+	uint32_t screen_offset;
 	float player_x;
 	float player_y;
 } Save;

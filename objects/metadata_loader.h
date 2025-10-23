@@ -14,6 +14,7 @@
 
 #define GRID_SIZE 0.025
 
+void offset_screens(FILE* file, uint32_t offset);
 bool should_autoload_visual(Camera camera, uint32_t screen, float paralax, uint32_t max);
 void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint32_t offset);
 void load_templates(FILE* file, GameObjects* templates);

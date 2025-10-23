@@ -76,8 +76,8 @@ void read_current_movement(Movement* movement, Time* time, PhysicsObject player,
 		}
 	} else {
 		reset_timer(time, movement->wall_hold_timer);
-		reset_timer(time, timers.key_a_last_released);
-		reset_timer(time, timers.key_d_last_released);
+		//reset_timer(time, timers.key_a_last_released);
+		//reset_timer(time, timers.key_d_last_released);
 		if (input.key_space) {
 			if (read_timer(time, movement->cayote_timer) > 0.0 
 				&& (input.key_space || read_timer(time, timers.key_space_last_pressed) < 0.1)

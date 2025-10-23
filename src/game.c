@@ -140,6 +140,7 @@ void setup_game(Game* game) {
 	load_sounds(sounds_file, &game->sounds);
 	load_templates(templates_file, &game->templates);
 	load_objects(objects_file, &game->templates, &game->objects, 0);
+	offset_screens(objects_file, current_save.screen_offset);
 	load_interface_templates(background_templates_file, &game->background_templates);
 	//load_interface_objects(background_objects_file, &game->background_templates, game->background_object_layers, 0);
 	load_interface_templates(menu_templates_file, &game->menu_templates);
@@ -155,6 +156,7 @@ void setup_game(Game* game) {
 	game->time.global_timer = glfwGetTime();
 	game->window = window;
 	game->current_save = current_save;
+	game->save = current_save;
 	game->objects_file = objects_file;
 	game->background_objects_file = background_objects_file;
 	game->templates_file = templates_file;
@@ -170,18 +172,14 @@ void setup_game(Game* game) {
 	game->current_screen = 0;
 	game->current_interface_screen = 0;
 	game->camera = camera;
+	game->screens_max = current_save.screens_max;
 }
 
 void update_game(Game* game) {
-	if (should_autoload_visual(game->camera, game->current_screen, 1.0, 16)) {
+	if (should_autoload_visual(game->camera, game->current_screen, 1.0, game->screens_max)) {
 		game->current_screen++;
 		load_objects(game->objects_file, &game->templates, &game->objects, SCREEN_SPACE_BEGIN +
 				(game->current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
-		for (int i = 0; i < game->objects.space; i ++) {
-			if (game->objects.object_groups[i] == 1) {
-				game->objects.physic_objects[i].xvel = 0.2;
-			}
-		}
 	}
 	
 	if (should_autoload_visual(game->camera, game->current_interface_screen, 100.0, 2)) {
@@ -255,7 +253,24 @@ void update_game(Game* game) {
 									game->objects.physic_objects[game->col.a_id].right_collision)) {
 							game->objects.physic_objects[game->col.a_id].yvel = 1.8 * 1.35;
 						} else if (game->objects.object_types[game->col.b_id] == 9) {
+							if (game->objects.object_groups[game->col.b_id] == 1) {
+								game->objects.physic_objects[0].xpos = 0;
+								game->objects.physic_objects[0].ypos = 0;
+								game->objects.physic_objects[0].xvel = 0;
+								game->objects.physic_objects[0].yvel = 0;
+								game->objects.physic_objects[0].xacc = 0;
+								game->objects.physic_objects[0].yacc = 0;
+								game->camera.x = 0;
+								game->camera.y = 0;
+								game->objects.space = 1;
+								game->objects.count = 1;
+								game->current_screen = 0;
+								game->save.screen_offset = 2;
+								game->screens_max = 6;
+								game->save.screens_max = game->screens_max;
+							}
 							on_trigger_activation(&game->objects, game->col);
+							game->objects.active[game->col.b_id] = false;
 						} else if (game->objects.object_types[game->col.b_id] == 10 &&
 								game->player_movement.painting) {
 							on_trigger_activation(&game->objects, game->col);
