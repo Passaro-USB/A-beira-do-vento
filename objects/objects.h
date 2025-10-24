@@ -15,6 +15,7 @@ typedef struct InterfaceObjects {
 	float paralax_constant[INTERFACE_OBJECT_GROUP_SIZE];
 	size_t count;
 	size_t space;
+	bool locked;
 } InterfaceObjects;
 
 typedef struct GameObjects {
@@ -30,6 +31,7 @@ typedef struct GameObjects {
 	float animation_timers[OBJECT_GROUP_SIZE];
 	size_t count;
 	size_t space;
+	bool locked;
 } GameObjects;
 
 typedef struct Screen {

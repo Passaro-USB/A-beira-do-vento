@@ -7,19 +7,18 @@ void offset_screens(FILE* file, uint32_t offset) {
 	}
 }
 
-bool should_autoload_visual(Camera camera, uint32_t screen, float paralax, uint32_t max) {
-	return screen <= 1 || (camera.x + 2.0 > 2.0 * (screen) * paralax
-				&& screen < max);
+bool should_autoload_visual(Camera camera, uint32_t screen, float paralax) {
+	return screen <= 1 || (camera.x + 2.0 > 2.0 * (screen) * paralax);
 }
 
-void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint32_t offset) {
+uint32_t load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint32_t offset) {
 	char c;
-	int32_t data[6] = {0}; // type group x y w h
+	int32_t data[6] = {0}; // type group x y w h 
 	uint32_t index = 0;
 	uint32_t id = offset;
 	bool in_comment = false;
 	bool negative = false;
-	while (c != EOF) {
+	while (c != EOF && !objects->locked) {
 		fread(&c, sizeof(char), 1, file);
 
 		if (c == '#') {
@@ -33,6 +32,11 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 		}
 
 		if (c == '.') {
+			break;
+		}
+
+		if (c == '!') {
+			objects->locked = true;
 			break;
 		}
 
@@ -94,6 +98,7 @@ void load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint
 	if (id > objects->space) {
 		objects->space = id;
 	}
+	return id - offset;
 }
 
 void load_templates(FILE* file, GameObjects* templates) {
@@ -147,14 +152,19 @@ void load_templates(FILE* file, GameObjects* templates) {
 	} 
 }
 
-void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceObjects* layers, uint32_t offset) {
+void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceObjects* layers, uint32_t count, uint32_t offset) {
 	char c;
-	int32_t data[6] = {0}; // type group x y w h
+	int32_t data[6] = {0}; // type group x y w h 
 	uint32_t index = 0;
 	uint32_t id[6] = {0};
 	for (int i =0; i < 6; i ++) {id[i] = offset;}
 	bool in_comment = false;
 	bool negative = false;
+	for (int i = 0; i < count; i ++) {
+		if (layers[i].locked) {
+			return;
+		}
+	}
 	while (c != EOF) {
 		fread(&c, sizeof(char), 1, file);
 
@@ -166,6 +176,13 @@ void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceOb
 			continue;
 		} else if (in_comment) {
 			continue;
+		}
+
+		if (c == '!') {
+			for (int i = 0; i < count; i ++) {
+				layers[i].locked = true;
+			}
+			break;
 		}
 
 		if (c == '.') {

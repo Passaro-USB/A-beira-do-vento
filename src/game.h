@@ -21,8 +21,6 @@
 #include "prop_logic.h"
 
 #define SCREEN_SPACE_BEGIN 1
-#define MAX_SCREENS 4
-#define MAX_OBJECTS_PER_SCREEN 8
 #define SCREEN_SIZE (40 * GRID_SIZE)
 
 typedef struct GameScreenshot {
@@ -77,6 +75,7 @@ typedef struct Game {
 	bool on_main_menu;
 	bool on_pause_menu;
 	size_t screens_max;
+	uint32_t objects_offset;
 } Game;
 
 void take_screenshot(GameScreenshot* screenshot, Game* game);

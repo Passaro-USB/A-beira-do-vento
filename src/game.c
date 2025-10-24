@@ -57,37 +57,30 @@ void setup_game(Game* game) {
 	if (objects_file == NULL) {
 		printf("Could not find objects file\n");
 	}
-
 	FILE* templates_file = fopen("templates", "r");
 	if (templates_file == NULL) {
 		printf("Could not find templates file\n");
 	}
-
 	FILE* background_objects_file = fopen("background_objects", "r");
 	if (background_objects_file == NULL) {
 		printf("Could not find background objects file\n");
 	}
-
 	FILE* background_templates_file = fopen("background_templates", "r");
 	if (background_templates_file == NULL) {
 		printf("Could not find background templates file\n");
 	}
-
 	FILE* menu_objects_file = fopen("menu_objects", "r");
 	if (menu_objects_file == NULL) {
 		printf("Could not find menu objects file\n");
 	}
-
 	FILE* menu_templates_file = fopen("menu_templates", "r");
 	if (menu_templates_file == NULL) {
 		printf("Could not find menu templates file\n");
 	}
-
 	FILE* animations_file = fopen("animations", "r");
 	if (animations_file == NULL) {
 		printf("Could not find animations file\n");
 	}
-
 	FILE* sounds_file = fopen("sounds", "r");
 	if (sounds_file == NULL) {
 		printf("Could not find sounds file\n");
@@ -144,8 +137,8 @@ void setup_game(Game* game) {
 	load_interface_templates(background_templates_file, &game->background_templates);
 	//load_interface_objects(background_objects_file, &game->background_templates, game->background_object_layers, 0);
 	load_interface_templates(menu_templates_file, &game->menu_templates);
-	load_interface_objects(menu_objects_file, &game->menu_templates, &game->main_menu_objects, 0);
-	load_interface_objects(menu_objects_file, &game->menu_templates, &game->pause_menu_objects, 0);
+	load_interface_objects(menu_objects_file, &game->menu_templates, &game->main_menu_objects, 1, 0);
+	load_interface_objects(menu_objects_file, &game->menu_templates, &game->pause_menu_objects, 1, 0);
 	game->objects.transforms[0].xscale *= 32.0 / 22.0;
 	game->objects.transforms[0].yscale *= 32.0 / 22.0;
 	printf("%f, %f\n", current_save.player_x, current_save.player_y);
@@ -173,20 +166,26 @@ void setup_game(Game* game) {
 	game->current_interface_screen = 0;
 	game->camera = camera;
 	game->screens_max = current_save.screens_max;
+	game->objects_offset = current_save.objects_offset;
+	if (game->objects_offset == 0) {
+		game->objects_offset = 1;
+		game->current_save.objects_offset = game->objects_offset;
+	}
 }
 
 void update_game(Game* game) {
-	if (should_autoload_visual(game->camera, game->current_screen, 1.0, game->screens_max)) {
+	if (should_autoload_visual(game->camera, game->current_screen, 1.0)) {
 		game->current_screen++;
-		load_objects(game->objects_file, &game->templates, &game->objects, SCREEN_SPACE_BEGIN +
-				(game->current_screen % MAX_SCREENS) * MAX_OBJECTS_PER_SCREEN);
+		uint32_t n = load_objects(game->objects_file, &game->templates, &game->objects, 
+				game->objects_offset);
+		game->objects_offset = 1 + (game->objects_offset + n - 1) % (OBJECT_GROUP_SIZE - 1);
 	}
 	
-	if (should_autoload_visual(game->camera, game->current_interface_screen, 100.0, 2)) {
+	if (should_autoload_visual(game->camera, game->current_interface_screen, 100.0)) {
 		game->current_interface_screen++;
 		load_interface_objects(game->background_objects_file,
 				&game->background_templates,
-				game->background_object_layers,
+				game->background_object_layers, 6,
 				(game->current_interface_screen % 2) * 8);
 	}
 	update_camera(&game->camera, game->objects.physic_objects[0], game->time);
@@ -245,6 +244,7 @@ void update_game(Game* game) {
 							game->objects.active[game->col.b_id] = false;
 							game->objects.transforms[game->col.b_id].xscale = 0;
 							game->objects.transforms[game->col.b_id].yscale = 0;
+							game->current_save.objects_offset = game->objects_offset;
 							set_save_state(game->save, "save");
 							take_screenshot(&game->screenshot, game);
 						} else if (game->objects.object_types[game->col.b_id] == 8 &&
@@ -264,10 +264,12 @@ void update_game(Game* game) {
 								game->camera.y = 0;
 								game->objects.space = 1;
 								game->objects.count = 1;
+								game->objects_offset = 1;
 								game->current_screen = 0;
 								game->save.screen_offset = 2;
 								game->screens_max = 6;
 								game->save.screens_max = game->screens_max;
+								game->objects.locked = false;
 							}
 							on_trigger_activation(&game->objects, game->col);
 							game->objects.active[game->col.b_id] = false;
