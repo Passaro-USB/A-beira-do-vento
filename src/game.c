@@ -18,6 +18,7 @@ void take_screenshot(GameScreenshot* screenshot, Game* game) {
 	screenshot->triggered_animation = game->triggered_animation;
 	screenshot->objects_file_pos = ftell(game->objects_file); 
 	screenshot->player_movement = game->player_movement;
+	screenshot->objects_offset = game->objects_offset;
 }
 
 void load_screenshot(Game* game, GameScreenshot* screenshot) {
@@ -38,6 +39,7 @@ void load_screenshot(Game* game, GameScreenshot* screenshot) {
 	game->current_animation = screenshot->current_animation;
 	game->triggered_animation = screenshot->triggered_animation;
 	game->player_movement = screenshot->player_movement;
+	game->objects_offset = screenshot->objects_offset;
 	game->objects.physic_objects[0].xacc = 0;
 	game->objects.physic_objects[0].yacc = 0;
 	game->objects.physic_objects[0].xvel = 0;
@@ -132,6 +134,7 @@ void setup_game(Game* game) {
 	
 	load_sounds(sounds_file, &game->sounds);
 	load_templates(templates_file, &game->templates);
+	game->objects.first_locked = -1;
 	load_objects(objects_file, &game->templates, &game->objects, 0);
 	offset_screens(objects_file, current_save.screen_offset);
 	load_interface_templates(background_templates_file, &game->background_templates);
@@ -149,7 +152,12 @@ void setup_game(Game* game) {
 	game->time.global_timer = glfwGetTime();
 	game->window = window;
 	game->current_save = current_save;
-	game->save = current_save;
+	game->objects_offset = current_save.objects_offset;
+	if (game->objects_offset == 0) {
+		game->objects_offset = 1;
+		game->current_save.objects_offset = game->objects_offset;
+	}
+	game->save = game->current_save;
 	game->objects_file = objects_file;
 	game->background_objects_file = background_objects_file;
 	game->templates_file = templates_file;
@@ -165,12 +173,6 @@ void setup_game(Game* game) {
 	game->current_screen = 0;
 	game->current_interface_screen = 0;
 	game->camera = camera;
-	game->screens_max = current_save.screens_max;
-	game->objects_offset = current_save.objects_offset;
-	if (game->objects_offset == 0) {
-		game->objects_offset = 1;
-		game->current_save.objects_offset = game->objects_offset;
-	}
 }
 
 void update_game(Game* game) {
@@ -179,6 +181,9 @@ void update_game(Game* game) {
 		uint32_t n = load_objects(game->objects_file, &game->templates, &game->objects, 
 				game->objects_offset);
 		game->objects_offset = 1 + (game->objects_offset + n - 1) % (OBJECT_GROUP_SIZE - 1);
+		if (n == 0) {
+			game->current_screen--;
+		} 	
 	}
 	
 	if (should_autoload_visual(game->camera, game->current_interface_screen, 100.0)) {
@@ -267,9 +272,8 @@ void update_game(Game* game) {
 								game->objects_offset = 1;
 								game->current_screen = 0;
 								game->save.screen_offset = 2;
-								game->screens_max = 6;
-								game->save.screens_max = game->screens_max;
-								game->objects.locked = false;
+								game->current_save.screen_offset = 2;
+								game->objects.first_locked = (uint32_t)-1;
 							}
 							on_trigger_activation(&game->objects, game->col);
 							game->objects.active[game->col.b_id] = false;

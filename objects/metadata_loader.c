@@ -2,13 +2,13 @@
 
 void offset_screens(FILE* file, uint32_t offset) {
 	char c;
-	for (uint32_t i = 0; i < offset; i += c == '.') {
+	for (uint32_t i = 0; i < offset; i += (c == '.' || c == '!')) {
 		fread(&c, sizeof(char), 1, file);
 	}
 }
 
 bool should_autoload_visual(Camera camera, uint32_t screen, float paralax) {
-	return screen <= 1 || (camera.x + 2.0 > 2.0 * (screen) * paralax);
+	return screen <= 1 || (camera.x + 2.0 > 2.0 * (screen - 1) * paralax);
 }
 
 uint32_t load_objects(FILE* file, GameObjects* templates, GameObjects* objects, uint32_t offset) {
@@ -18,7 +18,7 @@ uint32_t load_objects(FILE* file, GameObjects* templates, GameObjects* objects, 
 	uint32_t id = offset;
 	bool in_comment = false;
 	bool negative = false;
-	while (c != EOF && !objects->locked) {
+	while (c != EOF && id < objects->first_locked) {
 		fread(&c, sizeof(char), 1, file);
 
 		if (c == '#') {
@@ -36,7 +36,7 @@ uint32_t load_objects(FILE* file, GameObjects* templates, GameObjects* objects, 
 		}
 
 		if (c == '!') {
-			objects->locked = true;
+			objects->first_locked = id;
 			break;
 		}
 
@@ -160,13 +160,14 @@ void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceOb
 	for (int i =0; i < 6; i ++) {id[i] = offset;}
 	bool in_comment = false;
 	bool negative = false;
-	for (int i = 0; i < count; i ++) {
-		if (layers[i].locked) {
-			return;
-		}
-	}
 	while (c != EOF) {
 		fread(&c, sizeof(char), 1, file);
+
+		for (int i = 0; i < count; i ++) {
+			if (id[i] < layers[i].first_locked) {
+				return;
+			}
+		}
 
 		if (c == '#') {
 			in_comment = true;
@@ -180,7 +181,7 @@ void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceOb
 
 		if (c == '!') {
 			for (int i = 0; i < count; i ++) {
-				layers[i].locked = true;
+				layers[i].first_locked = id[i];
 			}
 			break;
 		}

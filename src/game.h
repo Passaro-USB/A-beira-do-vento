@@ -32,6 +32,7 @@ typedef struct GameScreenshot {
 	uint32_t triggered_animation;
 	Movement player_movement;
 	Camera camera;
+	uint32_t objects_offset;
 } GameScreenshot;
 
 typedef struct Game {
