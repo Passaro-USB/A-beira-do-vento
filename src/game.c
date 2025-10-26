@@ -128,6 +128,7 @@ void setup_game(Game* game) {
 		.tolerance_x = 0.5,
 		.tolerance_y = 0.4,
 		.tracking = false,
+		.fixed = false,
 	};
 
 	load_animations(animations_file, &game->animations);
@@ -137,6 +138,7 @@ void setup_game(Game* game) {
 	game->objects.first_locked = -1;
 	load_objects(objects_file, &game->templates, &game->objects, 0);
 	offset_screens(objects_file, current_save.screen_offset);
+	offset_screens(background_objects_file, current_save.interface_screen_offset);
 	load_interface_templates(background_templates_file, &game->background_templates);
 	//load_interface_objects(background_objects_file, &game->background_templates, game->background_object_layers, 0);
 	load_interface_templates(menu_templates_file, &game->menu_templates);
@@ -193,7 +195,12 @@ void update_game(Game* game) {
 				game->background_object_layers, 6,
 				(game->current_interface_screen % 2) * 8);
 	}
-	update_camera(&game->camera, game->objects.physic_objects[0], game->time);
+	if (!game->camera.fixed) {
+		update_camera(&game->camera, game->objects.physic_objects[0].xpos,
+				game->objects.physic_objects[0].ypos, game->time);
+	} else {
+		update_camera(&game->camera, game->target_x, game->target_y, game->time);
+	}
 	glUseProgram(game->window.render.shader_program);
 	glUniform2f(game->uniforms.camera_pos, game->camera.x + game->camera.offset_x,
 			game->camera.y + game->camera.offset_y);
@@ -271,9 +278,21 @@ void update_game(Game* game) {
 								game->objects.count = 1;
 								game->objects_offset = 1;
 								game->current_screen = 0;
+								game->current_interface_screen = 0;
 								game->save.screen_offset = 2;
 								game->current_save.screen_offset = 2;
+								game->current_save.interface_screen_offset = 2;
+								game->save.interface_screen_offset = 2;
 								game->objects.first_locked = (uint32_t)-1;
+								game->camera.fixed = false;
+								game->camera.fx = 4.0;
+								game->camera.fy = 1.0;
+							} else if (game->objects.object_groups[game->col.b_id] == 2) {
+								game->target_x = 370.0f * GRID_SIZE;
+								game->target_y = 0.0f * GRID_SIZE;
+								game->camera.fx = 0.7;
+								game->camera.fy = 0.7;
+								game->camera.fixed = true;
 							}
 							on_trigger_activation(&game->objects, game->col);
 							game->objects.active[game->col.b_id] = false;

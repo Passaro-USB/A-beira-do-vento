@@ -14,8 +14,9 @@ typedef struct Camera {
 	float tolerance_x;
 	float tolerance_y;
 	bool tracking;
+	bool fixed;
 } Camera;
 
-void update_camera(Camera* camera, PhysicsObject player, Time time);
+void update_camera(Camera* camera, float x, float y, Time time);
 
 #endif

@@ -9,6 +9,8 @@ typedef struct Save {
 	uint32_t screens_max;
 	uint32_t screen_offset;
 	uint32_t objects_offset;
+	uint32_t interface_screen_offset;
+	uint32_t interface_objects_offset;
 	float player_x;
 	float player_y;
 } Save;

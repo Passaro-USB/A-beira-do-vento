@@ -77,6 +77,9 @@ typedef struct Game {
 	bool on_pause_menu;
 	size_t screens_max;
 	uint32_t objects_offset;
+	uint32_t interface_objects_offset;
+	float target_x;
+	float target_y;
 } Game;
 
 void take_screenshot(GameScreenshot* screenshot, Game* game);

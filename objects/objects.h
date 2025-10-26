@@ -5,7 +5,7 @@
 #include "physics.h"
 
 #define OBJECT_GROUP_SIZE 32
-#define INTERFACE_OBJECT_GROUP_SIZE 16
+#define INTERFACE_OBJECT_GROUP_SIZE 32
 
 typedef struct InterfaceObjects {
 	uint32_t object_types[INTERFACE_OBJECT_GROUP_SIZE];

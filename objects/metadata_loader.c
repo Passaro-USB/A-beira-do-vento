@@ -165,7 +165,7 @@ void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceOb
 
 		for (int i = 0; i < count; i ++) {
 			if (id[i] < layers[i].first_locked) {
-				return;
+				break;
 			}
 		}
 
