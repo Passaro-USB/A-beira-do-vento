@@ -183,7 +183,7 @@ void update_game(Game* game) {
 		uint32_t n = load_objects(game->objects_file, &game->templates, &game->objects, 
 				game->objects_offset);
 		game->objects_offset = 1 + (game->objects_offset + n - 1) % (OBJECT_GROUP_SIZE - 1);
-		if (n == 0) {
+		if (game->objects_offset == game->objects.first_locked) {
 			game->current_screen--;
 		} 	
 	}
@@ -293,6 +293,31 @@ void update_game(Game* game) {
 								game->camera.fx = 0.7;
 								game->camera.fy = 0.7;
 								game->camera.fixed = true;
+							
+							} else if (game->objects.object_groups[game->col.b_id] == 3) {
+								game->objects.physic_objects[0].xpos = 0;
+								game->objects.physic_objects[0].ypos = 1.1;
+								game->camera.x = 0;
+								game->camera.y = 0.5;
+								game->objects.space = 1;
+								game->objects.count = 1;
+								game->objects_offset = 0;
+								game->current_screen = 0;
+								game->current_interface_screen = 0;
+								game->save.screen_offset = 21;
+								game->current_save.screen_offset = 21;
+								game->current_save.interface_screen_offset = 4;
+								game->save.interface_screen_offset = 4;
+								for (int i = 0; i < 6; i++) {
+									game->background_object_layers[i].first_locked = (uint32_t)-1;
+									game->background_object_layers[i].space = 1;
+									game->background_object_layers[i].count = 1;
+								}
+								game->last_savepoints_x = 0;
+								game->objects.first_locked = (uint32_t)-1;
+								game->camera.fixed = false;
+								game->camera.fx = 4.0;
+								game->camera.fy = 1.0;
 							}
 							on_trigger_activation(&game->objects, game->col);
 							game->objects.active[game->col.b_id] = false;

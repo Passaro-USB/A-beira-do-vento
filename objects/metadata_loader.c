@@ -18,7 +18,7 @@ uint32_t load_objects(FILE* file, GameObjects* templates, GameObjects* objects, 
 	uint32_t id = offset;
 	bool in_comment = false;
 	bool negative = false;
-	while (c != EOF && id < objects->first_locked) {
+	while (c != EOF && id != objects->first_locked) {
 		fread(&c, sizeof(char), 1, file);
 
 		if (c == '#') {
@@ -85,7 +85,7 @@ uint32_t load_objects(FILE* file, GameObjects* templates, GameObjects* objects, 
 						templates->physic_objects[data[0]].collidable;
 					objects->paralax_constant[id] = 
 						templates->paralax_constant[data[0]];
-					id ++;
+					id = (id) % 31 + 1;
 					objects->count ++;
 					memset(data, 0, 6 * sizeof(uint32_t));
 					index = 0;
@@ -164,7 +164,7 @@ void load_interface_objects(FILE* file, InterfaceObjects* templates, InterfaceOb
 		fread(&c, sizeof(char), 1, file);
 
 		for (int i = 0; i < count; i ++) {
-			if (id[i] < layers[i].first_locked) {
+			if (id[i] == layers[i].first_locked) {
 				break;
 			}
 		}
