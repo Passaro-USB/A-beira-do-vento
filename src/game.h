@@ -80,6 +80,11 @@ typedef struct Game {
 	uint32_t interface_objects_offset;
 	float target_x;
 	float target_y;
+	float wind_vel_x;
+	float wind_vel_y;
+	bool is_winding;
+	RenderableTexture wind_atlas;
+	Transform wind_trasform;
 } Game;
 
 void take_screenshot(GameScreenshot* screenshot, Game* game);

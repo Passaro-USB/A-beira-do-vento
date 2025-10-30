@@ -1,6 +1,6 @@
 # Small gap -> 30 grid cells large
 # Medium gap -> 45 grid cells large
-# Medium gap -> 70 grid cells large
+# Large gap -> 70 grid cells large
 # NOTE: very small gaps feel very unresponsive in both axis
 
 # Player #
@@ -15,8 +15,9 @@
 # Screen A2-1
 1, 0, 185, -50, 145, 15;
 10, 0, 185, -50, 145, 15;
+9, 4, 200, -35, 30, 30;
 9, 2, 315, -35, 30, 30;
-9, 1, 320, -90, 100, 15;
+9, 1, 320, -90, 200, 15;
 11, 0, 345, -50, 15, 15;
 10, 0, 345, -50, 15, 15;
 !

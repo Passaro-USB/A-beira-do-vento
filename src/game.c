@@ -91,6 +91,7 @@ void setup_game(Game* game) {
 	RenderableTexture atlas = {.tiles_per_row = 4, .tile_width = 0.25, .tile_height = 1.0 / 8.0};
 	RenderableTexture background_atlas = {.tiles_per_row = 6, .tile_width = 1.0 / 6.0, .tile_height = 1.0 / 10.0};
 	RenderableTexture menu_atlas = {.tiles_per_row = 1, .tile_width = 1.0, .tile_height = 1.0 / 6.0};
+	RenderableTexture wind_atlas = {.tiles_per_row = 3, .tile_width = 1.0 / 3.0, .tile_height = 1.0};
 	TextureRenderUniforms uniforms = {};
 	build_texture_from_file(&window, &atlas, &uniforms,
 			"atlas.png");
@@ -98,6 +99,8 @@ void setup_game(Game* game) {
 			"background_atlas.png");
 	build_texture_from_file(&window, &menu_atlas, &uniforms,
 			"menu_atlas.png");
+	build_texture_from_file(&window, &wind_atlas, &uniforms,
+			"wind.png");
 	glUseProgram(window.render.shader_program);
 	glUniform1f(uniforms.height_to_width_ratio, 600.0 / 800.0);
 	glUniform2f(uniforms.camera_pos, 0.0, 0.0);
@@ -113,6 +116,10 @@ void setup_game(Game* game) {
 	menu_atlas.vbo = atlas.vbo;
 	menu_atlas.ebo = atlas.ebo;
 	menu_atlas.index_count = atlas.index_count;
+	wind_atlas.vao = atlas.vao;
+	wind_atlas.vbo = atlas.vbo;
+	wind_atlas.ebo = atlas.ebo;
+	wind_atlas.index_count = atlas.index_count;
 
 	PlayerInputTimers input_timers = create_input_timers(&game->time);
 	Movement player_movement = {0};
@@ -165,6 +172,7 @@ void setup_game(Game* game) {
 	game->templates_file = templates_file;
 	game->animations_file = animations_file;
 	game->sounds_file = sounds_file;
+	game->wind_atlas = wind_atlas;
 	game->menu_atlas = menu_atlas;
 	game->background_atlas = background_atlas;
 	game->atlas = atlas;
@@ -175,6 +183,8 @@ void setup_game(Game* game) {
 	game->current_screen = 0;
 	game->current_interface_screen = 0;
 	game->camera = camera;
+	game->on_main_menu = true;
+	game->wind_vel_x = 2.0;
 }
 
 void update_game(Game* game) {
@@ -217,6 +227,10 @@ void update_game(Game* game) {
 			update_object_physics(&game->objects.physic_objects[i], game->time);
 			game->objects.physic_objects[i].x_indirect_vel = 0;
 			game->objects.physic_objects[i].y_indirect_vel = 0;
+			if (!game->objects.physic_objects[i].fixed && game->is_winding) {
+				game->objects.physic_objects[i].x_indirect_vel = game->wind_vel_x;
+				game->objects.physic_objects[i].y_indirect_vel = game->wind_vel_y;
+			}
 			for (size_t j = 0; j < game->objects.space; j ++) {
 				if (i == j) {continue;}
 				if (!game->objects.active[j]) {continue;}
@@ -287,6 +301,7 @@ void update_game(Game* game) {
 								game->camera.fixed = false;
 								game->camera.fx = 4.0;
 								game->camera.fy = 1.0;
+								game->is_winding = false;
 							} else if (game->objects.object_groups[game->col.b_id] == 2) {
 								game->target_x = 370.0f * GRID_SIZE;
 								game->target_y = 0.0f * GRID_SIZE;
@@ -318,7 +333,12 @@ void update_game(Game* game) {
 								game->camera.fixed = false;
 								game->camera.fx = 4.0;
 								game->camera.fy = 1.0;
+								game->is_winding = false;
+
+							} else if (game->objects.object_groups[game->col.b_id] == 4) {
+								game->is_winding = true;
 							}
+
 							on_trigger_activation(&game->objects, game->col);
 							game->objects.active[game->col.b_id] = false;
 						} else if (game->objects.object_types[game->col.b_id] == 10 &&

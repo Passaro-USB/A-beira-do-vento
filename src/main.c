@@ -1,7 +1,6 @@
 #define STB_IMAGE_IMPLEMENTATION
-
 #include "game.h"
-
+#include "time.h"
 #include "texture_builder.h"
 
 int main(void) {
@@ -10,11 +9,17 @@ int main(void) {
 	glViewport(0, 0, 800, 600);
 	glClearColor(0.0, 0.2, 0.4, 1.0);
 	take_screenshot(&game.screenshot, &game);
+	uint32_t pause_input_delay_timer = create_timer(&game.time, COUNT_UP, 0.5);
 	while (!glfwWindowShouldClose(game.window.window)) {
 		glClear(GL_COLOR_BUFFER_BIT);
 		window_update_viewport_size(&game.window, game.uniforms);
-		if (glfwGetKey(game.window.window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-			game.on_pause_menu = true;
+		if (read_timer(&game.time, pause_input_delay_timer) == 0.5 &&
+				glfwGetKey(game.window.window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+			game.on_pause_menu = !game.on_pause_menu;
+			reset_timer(&game.time, pause_input_delay_timer);
+		}
+		if (glfwGetKey(game.window.window, GLFW_KEY_ENTER) == GLFW_PRESS) {
+			game.on_main_menu = false;
 		}
 		if (!game.on_main_menu && !game.on_pause_menu) {
 			update_game(&game);
@@ -38,6 +43,15 @@ int main(void) {
 				game.background_object_layers[5].transforms,
 				game.background_object_layers[5].paralax_constant,
 				game.background_object_layers[5].space);
+		if (game.is_winding) {
+			float paralax = 100000000.0;
+			uint32_t id = (int)(((int)(game.time.global_timer / 0.05 * 5) % 20) / 10.0);
+			render_update_texture_instances(&game.window.render,
+					game.wind_atlas, game.uniforms,
+					&id,
+					game.main_menu_objects.transforms,
+					&paralax, 1);
+		}
 		if (game.on_main_menu) {
 			render_update_texture_instances(&game.window.render,
 					game.menu_atlas, game.uniforms,
