@@ -8,7 +8,7 @@ void build_texture_from_file(Window* window, RenderableTexture* texture,
 	load_texture_asset_into(texture, path,
 			GL_RGBA, GL_UNSIGNED_BYTE);
 	uniforms->texture = glGetUniformLocation(window->render.shader_program,
-			"texture");
+			"sprite");
 	uniforms->texture_ids = glGetUniformLocation(window->render.shader_program, 
 			"ids");
 	uniforms->transforms = glGetUniformLocation(window->render.shader_program,

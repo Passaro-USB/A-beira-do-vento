@@ -1,11 +1,11 @@
 CC = gcc
 ROOT = $(CURDIR)
 OUTDIR = $(ROOT)/build
-CFLAGS = -MMD -Wall -Wextra -g -I$(ROOT)/dependencies/glew-install/include \
+CFLAGS = -MMD -mwindows -Wall -Wextra -g -I$(ROOT)/dependencies/glew-install/include \
 	 -I$(ROOT)/dependencies/glfw-install/include \
 	 -I$(ROOT)/render -I$(ROOT)/input/ -I$(ROOT)/physics/ -I$(ROOT)/objects/ \
 	 -I$(ROOT)/game_logic/ -I$(ROOT)/animation/ -I$(ROOT)/sound/ -I$(ROOT)/dependencies/ 
-LDFLAGS = -g -L$(ROOT)/dependencies/glew-install/lib -L$(ROOT)/dependencies/glfw-install/lib \
+LDFLAGS = -g -mwindows -L$(ROOT)/dependencies/glew-install/lib -L$(ROOT)/dependencies/glfw-install/lib \
 	  -lglew32  -lglfw3 -lopengl32 -lwinmm -lgdi32 -luser32 -lshell32
 EXE = abdv
 
@@ -37,6 +37,14 @@ debug: $(OUTDIR) assets $(OUTDIR)/glew32.dll $(OUTDIR)/$(EXE).exe
 .PHONY: clean
 clean:
 	rm -rf $(OUTDIR)
+
+.PHONY: install
+install: 
+	mkdir install
+	cp $(OUTDIR)/$(EXE).exe install
+	cp $(ROOT)/dependencies/glew-install/bin/glew32.dll install
+	cp $(ROOT)/assets/* install
+
 
 $(OUTDIR)/$(EXE).exe: assets $(OUTDIR)/glew32.dll $(OUT) $(OUTDIR)
 	echo $(OUT)
